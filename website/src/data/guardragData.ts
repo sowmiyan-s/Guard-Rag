@@ -34,7 +34,7 @@ export const PRODUCT_SCREENSHOTS: ScreenshotTab[] = [
     title: 'Instant Document Ingestion & Local Analysis',
     caption:
       'Organize your PDFs, spreadsheets, presentations, and folders in an intuitive, clean interface running completely on your device.',
-    src: './screenshots/dashboard-workspace.png',
+    src: '/screenshots/dashboard-workspace.png',
   },
   {
     id: 'chat',
@@ -43,7 +43,7 @@ export const PRODUCT_SCREENSHOTS: ScreenshotTab[] = [
     title: 'Grounded Answers, Source Quotes & Spoken Audio',
     caption:
       'Every response highlights exact document paragraphs and page references, with one-click voice briefings you can listen to hands-free.',
-    src: './screenshots/dashboard-chat.png',
+    src: '/screenshots/dashboard-chat.png',
   },
   {
     id: 'security',
@@ -52,7 +52,7 @@ export const PRODUCT_SCREENSHOTS: ScreenshotTab[] = [
     title: 'Automatic Redaction for Sensitive Information',
     caption:
       'Instantly mask credit card numbers, passwords, personal emails, phone numbers, and clinical details so confidential data is never exposed.',
-    src: './screenshots/dashboard-security.png',
+    src: '/screenshots/dashboard-security.png',
   },
   {
     id: 'share',
@@ -61,7 +61,7 @@ export const PRODUCT_SCREENSHOTS: ScreenshotTab[] = [
     title: 'Secure Document Collaboration Across Your Local Wi-Fi',
     caption:
       'Share a secure link with teammates on your local network. Colleagues can query your documents in their browser with zero setup or software required.',
-    src: './screenshots/dashboard-share.png',
+    src: '/screenshots/dashboard-share.png',
   },
 ];
 

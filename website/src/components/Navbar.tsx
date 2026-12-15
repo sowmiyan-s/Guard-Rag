@@ -50,12 +50,12 @@ export const Navbar: React.FC<NavbarProps> = ({ isDocs = false, onOpenDocs, onGo
           className="group flex shrink-0 items-center gap-2.5 focus:outline-none"
         >
           <img
-            src="./assets/logo.png"
+            src="/assets/logo.png"
             alt=""
             className="h-6 w-6 object-contain transition-transform duration-200 group-hover:scale-105"
           />
           <img
-            src="./assets/wordmark.png"
+            src="/assets/wordmark.png"
             alt="GuardRAG"
             className="h-5 w-auto object-contain"
           />

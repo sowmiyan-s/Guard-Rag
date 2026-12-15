@@ -15,7 +15,7 @@ export const BeamsBackground: React.FC<{ className?: string }> = ({ className = 
       {/* Dark Mode Luxury Gradient Photo Backdrop */}
       <div
         className="absolute inset-0 hidden bg-cover bg-top bg-no-repeat opacity-40 mix-blend-screen transition-opacity duration-1000 dark:block"
-        style={{ backgroundImage: 'url("./assets/hero-gradient.jpg")' }}
+        style={{ backgroundImage: 'url("/assets/hero-gradient.jpg")' }}
       />
 
       {/* Dark Mode Atmospheric Radial Darkening */}

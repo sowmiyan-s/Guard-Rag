@@ -117,8 +117,8 @@ export const ProductShowcase: React.FC = () => {
                 <p className="mt-1 text-sm sm:text-base leading-relaxed text-zinc-300">{activeTab.caption}</p>
               </div>
               <div className="hidden shrink-0 items-center gap-2.5 sm:flex">
-                <img src="./assets/logo.png" alt="" className="h-5 w-5 object-contain" />
-                <img src="./assets/wordmark.png" alt="GuardRAG" className="h-4 w-auto object-contain" />
+                <img src="/assets/logo.png" alt="" className="h-5 w-5 object-contain" />
+                <img src="/assets/wordmark.png" alt="GuardRAG" className="h-4 w-auto object-contain" />
               </div>
             </div>
           </motion.div>

@@ -12,35 +12,35 @@ const APPLICATIONS: ApplicationItem[] = [
     title: 'Use Any Ollama Model Based on Requirement',
     description:
       'Switch effortlessly between lightweight, fast models for everyday summaries and larger reasoning models for complex legal or financial analysis—all running locally via Ollama.',
-    image: './assets/feature-ollama.jpg',
+    image: '/assets/feature-ollama.jpg',
     alt: 'Modular local Ollama AI model cartridges',
   },
   {
     title: 'Custom Controlling Confidentiality Level',
     description:
       'Adjust privacy enforcement dynamically to match your document sensitivity. Choose from baseline filtering up to strict PII, credential, and regulated compliance masking.',
-    image: './assets/feature-confidentiality.jpg',
+    image: '/assets/feature-confidentiality.jpg',
     alt: 'Precision multi-tier confidentiality control dial',
   },
   {
     title: 'Shared Across the Local Network',
     description:
       'Broadcast your private workspace over your office Wi-Fi or local LAN. Teammates can query indexed documents directly from their browser with zero external internet uploads.',
-    image: './assets/feature-lan.jpg',
+    image: '/assets/feature-lan.jpg',
     alt: 'Private local network workstation nodes inside protective dome',
   },
   {
     title: 'Share With Access Control of the Chat Session',
     description:
       'Stay in full command of every shared session. Grant read-only query access to guests while keeping document uploads, system settings, and host controls strictly locked.',
-    image: './assets/feature-access.jpg',
+    image: '/assets/feature-access.jpg',
     alt: 'Cryptographic glass shield and hardware key for session access control',
   },
   {
     title: 'Completely Offline, No Internet Required',
     description:
       'Operates in 100% air-gapped environments. From document parsing and vector indexing to AI reasoning and voice synthesis, nothing ever leaves your machine.',
-    image: './assets/feature-offline.jpg',
+    image: '/assets/feature-offline.jpg',
     alt: 'Air-gapped offline carbon-titanium cube inside emerald ring',
   },
 ];
