@@ -2,7 +2,7 @@
   "name": "GuardRAG (guard-rag)",
   "short_name": "GuardRAG",
   "description": "100% offline, air-gapped AI document Q&A with 4-tier PII guardrails, prompt injection defense, Hybrid BM25+FAISS search, and local Ollama.",
-  "start_url": "/GUARD-RAG/",
+  "start_url": "/",
   "display": "standalone",
   "background_color": "#050507",
   "theme_color": "#00b91e",
