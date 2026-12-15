@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { motion, useScroll, useSpring } from 'framer-motion';
 import { REPO_META } from '../data/guardragData';
 
@@ -15,25 +15,33 @@ interface NavbarProps {
   onGoHome: (anchor?: string) => void;
 }
 
+<<<<<<< HEAD
 export const Navbar: React.FC<NavbarProps> = ({ isDocs = false, onOpenDocs, onGoHome }) => {
   const [scrolled, setScrolled] = useState(false);
+=======
+export const Navbar: React.FC<NavbarProps> = ({
+  isDocs = false,
+  theme,
+  onToggleTheme,
+  onOpenDocs,
+  onGoHome,
+}) => {
+>>>>>>> 12e13420b706e0c7203b43e04821e2bc698b3129
   const [mobileOpen, setMobileOpen] = useState(false);
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, { stiffness: 280, damping: 32, restDelta: 0.001 });
 
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 16);
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-
   return (
     <header
+<<<<<<< HEAD
       className={`fixed inset-x-0 top-0 z-50 border-b transition-colors duration-300 ${
         scrolled || isDocs
           ? 'border-white/[0.1] bg-[#060709]/95 backdrop-blur-2xl'
           : 'border-white/[0.07] bg-[#060709]/80 backdrop-blur-xl'
       }`}
+=======
+      className="fixed inset-x-0 top-0 z-50 border-b border-white/[0.1] bg-black transition-colors duration-300"
+>>>>>>> 12e13420b706e0c7203b43e04821e2bc698b3129
     >
       <motion.div
         style={{ scaleX }}
@@ -125,7 +133,11 @@ export const Navbar: React.FC<NavbarProps> = ({ isDocs = false, onOpenDocs, onGo
       </div>
 
       {mobileOpen && (
+<<<<<<< HEAD
         <div className="border-t border-white/[0.08] bg-[#060709]/98 px-6 py-4 backdrop-blur-2xl lg:hidden">
+=======
+        <div className="border-t border-white/[0.08] bg-black px-6 py-4 lg:hidden">
+>>>>>>> 12e13420b706e0c7203b43e04821e2bc698b3129
           <div className="flex flex-col space-y-2">
             {NAV_LINKS.map((link) => (
               <a

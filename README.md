@@ -4,7 +4,11 @@
 
 <img src="./assets/logo.png" alt="GuardRAG Logo" width="84" />
 <br/><br/>
-<img src="./assets/wordmark.png" alt="GuardRAG" height="38" />
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/wordmark.png" />
+  <source media="(prefers-color-scheme: light)" srcset="./assets/wordmark-light.png" />
+  <img src="./assets/wordmark-light.png" alt="GuardRAG" height="38" />
+</picture>
 
 <br/><br/>
 
