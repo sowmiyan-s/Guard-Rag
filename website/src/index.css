@@ -15,11 +15,6 @@
   html {
     scroll-behavior: smooth;
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    background-color: #fafafa;
-    color: #09090b;
-  }
-
-  html.dark {
     background-color: #060709;
     color: #f4f4f5;
   }
@@ -31,13 +26,6 @@
 
 /* Subtle metallic text sheen */
 .text-linear-metallic {
-  background: linear-gradient(180deg, #09090b 0%, #18181b 55%, #52525b 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-.dark .text-linear-metallic {
   background: linear-gradient(180deg, #ffffff 0%, #ffffff 48%, #a1a1aa 100%);
   -webkit-background-clip: text;
   background-clip: text;
@@ -50,49 +38,14 @@
 }
 
 ::-webkit-scrollbar-track {
-  background: #f4f4f5;
-}
-
-.dark ::-webkit-scrollbar-track {
   background: #050507;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #d4d4d8;
+  background: #27272a;
   border-radius: 9999px;
 }
 
-.dark ::-webkit-scrollbar-thumb {
-  background: #27272a;
-}
-
 ::-webkit-scrollbar-thumb:hover {
-  background: #a1a1aa;
-}
-
-.dark ::-webkit-scrollbar-thumb:hover {
   background: #3f3f46;
-}
-
-/* Light mode architectural overrides for DocsPage content */
-html.light .docs-shell [class*="border-white/"] {
-  border-color: rgb(228 228 231) !important;
-}
-html.light .docs-shell [class*="divide-white/"] > :not([hidden]) ~ :not([hidden]) {
-  border-color: rgb(228 228 231) !important;
-}
-html.light .docs-shell .text-white {
-  color: #09090b !important;
-}
-html.light .docs-shell .text-zinc-200 {
-  color: #18181b !important;
-}
-html.light .docs-shell .text-zinc-300 {
-  color: #3f3f46 !important;
-}
-html.light .docs-shell .text-zinc-400 {
-  color: #52525b !important;
-}
-html.light .docs-shell .bg-\[\#090a0e\] {
-  background-color: #f4f4f5 !important;
 }

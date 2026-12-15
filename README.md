@@ -1,8 +1,12 @@
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/sowmiyan-s/GUARD-RAG/main/assets/banner.png" alt="GuardRAG Enterprise Banner - Privacy-First Offline RAG" width="100%" />
+<br/>
 
-# 🛡️ GuardRAG
+<img src="./assets/logo.png" alt="GuardRAG Logo" width="84" />
+<br/><br/>
+<img src="./assets/wordmark.png" alt="GuardRAG" height="38" />
+
+<br/><br/>
 
 ### The 100% Offline, Air-Gapped NotebookLM Alternative
 #### Private AI Document Intelligence with Hybrid BM25+Vector Search, PII Redaction & Offline Audio Overviews

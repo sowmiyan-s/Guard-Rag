@@ -1,18 +1,7 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="dark">
   <head>
     <meta charset="UTF-8" />
-    <script>
-      (function () {
-        try {
-          var p = new URLSearchParams(window.location.search).get('theme');
-          var t = p === 'light' || p === 'dark' ? p : localStorage.getItem('guardrag-theme') || 'dark';
-          document.documentElement.classList.add(t);
-        } catch (e) {
-          document.documentElement.classList.add('dark');
-        }
-      })();
-    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>GuardRAG (guard-rag) — AI Safety, LLM Guardrails &amp; Offline Air-Gapped RAG</title>
     <meta

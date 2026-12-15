@@ -5,43 +5,43 @@
 
 /* ── Design Tokens ─────────────────────────────────────────────────── */
 :root {
-  /* ChatGPT-inspired Dark Mode Palette */
-  --bg-base: #212121;
-  --bg-surface: #171717;
-  --bg-raised: #2f2f2f;
-  --bg-glass: rgba(33, 33, 33, 0.98);
+  /* GuardRAG Obsidian + Emerald Architectural Palette */
+  --bg-base: #060709;
+  --bg-surface: #090a0e;
+  --bg-raised: #0f1117;
+  --bg-glass: rgba(6, 7, 9, 0.92);
 
-  --border: #3d3d3d;
-  --border-light: #4d4d4d;
+  --border: rgba(255, 255, 255, 0.08);
+  --border-light: rgba(255, 255, 255, 0.16);
 
-  --text-primary: #ececf1;
-  --text-secondary: #b4b4b8;
-  --text-muted: #9a9a9a;
+  --text-primary: #f4f4f5;
+  --text-secondary: #a1a1aa;
+  --text-muted: #71717a;
 
-  --accent: #00b91e; /* Exact Green from duck.png (0, 185, 30) */
-  --accent-hover: #009e19;
+  --accent: #00b91e;
+  --accent-hover: #14cf32;
   --accent-dim: rgba(0, 185, 30, 0.12);
-  --accent-border: rgba(0, 185, 30, 0.3);
-  --accent-glow: none;
+  --accent-border: rgba(0, 185, 30, 0.35);
+  --accent-glow: 0 0 24px rgba(0, 185, 30, 0.25);
 
   --danger: #ef4444;
   --warn: #f59e0b;
   --success: #00b91e;
-  --info: #3b82f6;
+  --info: #38bdf8;
 
-  --radius-sm: 6px;
-  --radius: 10px;
-  --radius-lg: 14px;
-  --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.2), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
-  --glow: none;
+  --radius-sm: 2px;
+  --radius: 4px;
+  --radius-lg: 6px;
+  --shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.65);
+  --shadow-xl: 0 24px 60px -12px rgba(0, 0, 0, 0.85);
+  --glow: 0 0 36px rgba(0, 185, 30, 0.12);
 
   --sidebar-w: 260px;
   --sidebar-rail: 0px; 
   --header-h: 60px;
-  --transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
-  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  --transition: 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 /* ── Reset ──────────────────────────────────────────────────────────── */
@@ -3655,3 +3655,163 @@ textarea:not(.chat-textarea):not(#chatInput):focus-visible,
   margin-right: 6px;
 }
 
+
+/* ═══════════════════════════════════════════════════════════════════════
+   21st.dev / React-Bits SaaS Polish Layer
+   Specular Glass Surfaces · Ambient Stage Glow · Tactile Micro-Interactions
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* Ambient emerald stage backlight behind main workspace */
+.main-content-scrollable,
+.welcome-stage {
+  background-image: radial-gradient(
+    ellipse 60% 38% at 50% 24%,
+    rgba(0, 185, 30, 0.075),
+    transparent 70%
+  );
+}
+
+/* Topbar & Header Glass Polish */
+.topbar,
+header.topbar {
+  background: rgba(6, 7, 9, 0.88) !important;
+  backdrop-filter: blur(20px) !important;
+  -webkit-backdrop-filter: blur(20px) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+/* Specular SaaS Buttons */
+.btn,
+.btn-chatgpt-new,
+#btnClearChatHeader,
+#btnHeaderShare,
+#btnDocStudioSecurity {
+  border-radius: 9px !important;
+  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+.btn-primary {
+  background: linear-gradient(180deg, #12d430 0%, #00a41a 100%) !important;
+  color: #040705 !important;
+  font-weight: 600 !important;
+  border: 1px solid rgba(20, 207, 50, 0.5) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 4px 18px rgba(0, 185, 30, 0.24) !important;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: linear-gradient(180deg, #1be33b 0%, #00b91e 100%) !important;
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 8px 26px rgba(0, 185, 30, 0.35) !important;
+}
+
+.btn-primary:disabled {
+  opacity: 0.45 !important;
+  box-shadow: none !important;
+}
+
+.btn-secondary,
+.btn-chatgpt-new,
+#btnClearChatHeader,
+#btnHeaderShare {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.015) 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 2px 6px rgba(0, 0, 0, 0.35) !important;
+}
+
+.btn-secondary:hover:not(:disabled),
+.btn-chatgpt-new:hover,
+#btnClearChatHeader:hover,
+#btnHeaderShare:hover {
+  border-color: rgba(255, 255, 255, 0.22) !important;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.03) 100%) !important;
+  transform: translateY(-1px);
+}
+
+/* Specular Glass Dropzone (replaces flat dashed template box) */
+.drop-zone {
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-radius: 16px !important;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.035) 0%, rgba(12, 13, 18, 0.9) 100%) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 24px 60px -20px rgba(0, 0, 0, 0.85) !important;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+.drop-zone:hover,
+.drop-zone.drag-over {
+  border-color: rgba(0, 185, 30, 0.45) !important;
+  background: linear-gradient(180deg, rgba(0, 185, 30, 0.06) 0%, rgba(12, 13, 18, 0.95) 100%) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(0, 185, 30, 0.22),
+    0 24px 60px -18px rgba(0, 185, 30, 0.16) !important;
+}
+
+/* React-Bits Specular Bento Starter Cards */
+.quick-starter-card {
+  border-radius: 12px !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.035) 0%, rgba(255, 255, 255, 0.01) 100%) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 12px 30px -15px rgba(0, 0, 0, 0.7) !important;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+.quick-starter-card:hover {
+  border-color: rgba(0, 185, 30, 0.38) !important;
+  background: linear-gradient(180deg, rgba(0, 185, 30, 0.07) 0%, rgba(255, 255, 255, 0.02) 100%) !important;
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 1px 0 rgba(0, 185, 30, 0.2),
+    0 16px 36px -14px rgba(0, 185, 30, 0.14) !important;
+}
+
+/* 21st.dev / Ruixen-Style Glass Chat Composer */
+.input-bar {
+  border-radius: 14px !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  background: linear-gradient(180deg, rgba(20, 22, 28, 0.92) 0%, rgba(10, 11, 15, 0.96) 100%) !important;
+  backdrop-filter: blur(18px) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 16px 40px -12px rgba(0, 0, 0, 0.85) !important;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
+}
+
+.input-bar:focus-within {
+  border-color: rgba(0, 185, 30, 0.5) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(0, 185, 30, 0.15),
+    0 0 0 3px rgba(0, 185, 30, 0.1),
+    0 16px 40px -12px rgba(0, 0, 0, 0.9) !important;
+}
+
+.send-btn {
+  border-radius: 10px !important;
+  background: linear-gradient(180deg, #12d430 0%, #00a41a 100%) !important;
+  color: #040705 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 2px 12px rgba(0, 185, 30, 0.28) !important;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+.send-btn:hover:not(:disabled) {
+  transform: scale(1.04);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 4px 18px rgba(0, 185, 30, 0.4) !important;
+}
+
+/* Frosted Toast & Modals */
+.toast,
+.modal-card {
+  border-radius: 12px !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  background: rgba(12, 13, 18, 0.95) !important;
+  backdrop-filter: blur(20px) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 24px 60px rgba(0, 0, 0, 0.85) !important;
+}

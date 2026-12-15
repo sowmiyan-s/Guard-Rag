@@ -89,10 +89,14 @@ export const ComparisonMatrix: React.FC = () => {
                   className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-[#00b91e] to-transparent"
                 />
                 <div className="flex items-center gap-3">
-                  <img src="./assets/logo.png" alt="GuardRAG" className="h-6 w-6 object-contain" />
+                  <img src="./assets/logo.png" alt="" className="h-6 w-6 object-contain" />
                   <div>
-                    <div className="text-base font-bold text-zinc-950 dark:text-white">GuardRAG</div>
-                    <div className="font-mono text-[11px] font-medium text-[#009918] dark:text-[#00b91e]">
+                    <img
+                      src="./assets/wordmark.png"
+                      alt="GuardRAG"
+                      className="h-4 w-auto object-contain"
+                    />
+                    <div className="mt-0.5 font-mono text-[11px] font-medium text-[#00b91e]">
                       100% Offline Engine
                     </div>
                   </div>

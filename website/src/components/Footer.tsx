@@ -1,12 +1,10 @@
 import React, { useRef } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { REPO_META } from '../data/guardragData';
-import type { ThemeMode } from '../App';
 
 export const Footer: React.FC<{
-  theme?: ThemeMode;
   onOpenDocs?: (sectionId?: string) => void;
-}> = ({ theme = 'dark', onOpenDocs }) => {
+}> = ({ onOpenDocs }) => {
   const bannerRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({
     target: bannerRef,
@@ -62,9 +60,7 @@ export const Footer: React.FC<{
               WebkitBackgroundClip: 'text',
               backgroundClip: 'text',
               backgroundImage:
-                theme === 'dark'
-                  ? 'linear-gradient(180deg, rgba(255,255,255,0.16) 0%, rgba(0,185,30,0.28) 65%, rgba(0,185,30,0.03) 100%)'
-                  : 'linear-gradient(180deg, rgba(9,9,11,0.14) 0%, rgba(0,153,24,0.26) 65%, rgba(0,185,30,0.04) 100%)',
+                'linear-gradient(180deg, rgba(255,255,255,0.16) 0%, rgba(0,185,30,0.28) 65%, rgba(0,185,30,0.03) 100%)',
             }}
           >
             GuardRAG
