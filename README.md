@@ -13,6 +13,7 @@
 <br/><br/>
 
 ### The 100% Offline, Air-Gapped NotebookLM Alternative
+
 #### Private AI Document Intelligence with Hybrid BM25+Vector Search, PII Redaction & Offline Audio Overviews
 
 [![PyPI version](https://img.shields.io/pypi/v/guard-rag?style=for-the-badge&color=00b91e&logo=pypi&logoColor=white)](https://pypi.org/project/guard-rag/)
@@ -26,8 +27,11 @@
 
 <br/>
 
-> **Interact with sensitive enterprise documents with zero data leakage, zero cloud dependencies, and verifiable source citations.**  
-> Turn confidential PDFs, Excel spreadsheets, PowerPoint decks, and codebases into an interactive knowledge base with local voice briefings, hybrid retrieval, and real-time streaming guardrails.
+> **Interact with sensitive enterprise documents with zero data leakage, zero
+> cloud dependencies, and verifiable source citations.**\
+> Turn confidential PDFs, Excel spreadsheets, PowerPoint decks, and codebases
+> into an interactive knowledge base with local voice briefings, hybrid
+> retrieval, and real-time streaming guardrails.
 
 ---
 
@@ -62,66 +66,97 @@
 
 ## 📖 Overview
 
-**GuardRAG** is a production-grade, self-hosted, air-gapped Retrieval-Augmented Generation (RAG) system engineered for organizations with strict compliance, security, and data privacy mandates. Built for **Legal, Healthcare, Finance, Defense, and Enterprise IT**, GuardRAG eliminates the privacy risks of cloud AI by running the entire document ingestion, vectorization, reasoning, and speech synthesis pipeline locally.
+**GuardRAG** is a production-grade, self-hosted, air-gapped Retrieval-Augmented
+Generation (RAG) system engineered for organizations with strict compliance,
+security, and data privacy mandates. Built for **Legal, Healthcare, Finance,
+Defense, and Enterprise IT**, GuardRAG eliminates the privacy risks of cloud AI
+by running the entire document ingestion, vectorization, reasoning, and speech
+synthesis pipeline locally.
 
 ### Why Choose GuardRAG?
 
-- 🔒 **100% Offline & Air-Gapped**: Zero cloud API dependencies. No telemetry, tracking, external fonts, or external speech APIs.
-- 🎧 **Offline Audio Overview**: Built-in voice player using the browser's native Web Speech API to listen to document briefings without sending audio bytes to any cloud provider.
-- 🔍 **Hybrid Retrieval (BM25 + Dense Vector RRF)**: Combines exact keyword matching (for invoice numbers, error codes, legal clauses) with dense semantic understanding via Reciprocal Rank Fusion.
-- 🛡️ **4-Tier Cumulative Guardrails**: Real-time ISO/IEC 7812 Luhn-validated credit card filtering, SSN masking, API credential redaction, and anti-jailbreak defenses.
-- ⚡ **Zero-Leak Streaming**: Pre-buffered 32-character sliding lookahead window prevents sensitive tokens from ever touching the network over SSE streams.
-- 📁 **Universal Multi-Format Ingestion**: Ingest PDFs, Word (`.docx`), Excel spreadsheets (`.xlsx`), PowerPoint slides (`.pptx`), HTML web dumps, and codebases individually or by entire directories.
-- 🌐 **Host-Controlled LAN Sharing**: Share document Q&A across local teams with the **Host Authority Principle**—guests enjoy read-only access while the host retains exclusive administrative control.
+- 🔒 **100% Offline & Air-Gapped**: Zero cloud API dependencies. No telemetry,
+  tracking, external fonts, or external speech APIs.
+- 🎧 **Offline Audio Overview**: Built-in voice player using the browser's
+  native Web Speech API to listen to document briefings without sending audio
+  bytes to any cloud provider.
+- 🔍 **Hybrid Retrieval (BM25 + Dense Vector RRF)**: Combines exact keyword
+  matching (for invoice numbers, error codes, legal clauses) with dense semantic
+  understanding via Reciprocal Rank Fusion.
+- 🛡️ **4-Tier Cumulative Guardrails**: Real-time ISO/IEC 7812 Luhn-validated
+  credit card filtering, SSN masking, API credential redaction, and
+  anti-jailbreak defenses.
+- ⚡ **Zero-Leak Streaming**: Pre-buffered 32-character sliding lookahead window
+  prevents sensitive tokens from ever touching the network over SSE streams.
+- 📁 **Universal Multi-Format Ingestion**: Ingest PDFs, Word (`.docx`), Excel
+  spreadsheets (`.xlsx`), PowerPoint slides (`.pptx`), HTML web dumps, and
+  codebases individually or by entire directories.
+- 🌐 **Host-Controlled LAN Sharing**: Share document Q&A across local teams with
+  the **Host Authority Principle**—guests enjoy read-only access while the host
+  retains exclusive administrative control.
 
 ---
 
 ## ⚖️ Feature Comparison Matrix
 
-| Capability | GuardRAG | Google NotebookLM | Cloud AI (ChatGPT / Claude) | PrivateGPT | Bare LangChain |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| **100% Offline & Air-Gapped** | ✅ **Native** | ❌ Cloud Only | ❌ Cloud Only | ✅ Yes | ⚠️ Requires Assembly |
-| **Data Privacy (Zero Egress)** | ✅ **Absolute** | ❌ Data sent to Google | ❌ Data sent to 3rd party | ✅ Yes | ⚠️ Manual |
-| **Audio Overview Briefings** | ✅ **100% Offline TTS** | ✅ Cloud Audio | ❌ Third-party API | ❌ None | ❌ None |
-| **Hybrid Search (BM25 + Vector)** | ✅ **Built-in RRF** | ⚠️ Vector-dominant | ⚠️ Black-box | ❌ Dense only | ⚠️ Heavy setup |
-| **Multi-Format (Excel / PPTX / HTML)** | ✅ **Native** | ⚠️ Partial | ✅ Yes | ⚠️ Basic PDF | ⚠️ Manual plugins |
-| **Recursive Directory Ingestion** | ✅ **`guardrag ./dir/`** | ❌ Manual upload | ❌ Manual upload | ⚠️ CLI flag | ❌ Custom code |
-| **Real-Time Lookahead Leak Filter** | ✅ **Built-in (32-char)** | ❌ None | ❌ Post-hoc | ❌ None | ❌ None |
-| **Context-Aware PII Redaction** | ✅ **Built-in (4 Tiers)** | ❌ None | ❌ None | ❌ None | ⚠️ Manual Presidio |
-| **Setup Friction** | ✅ **1-Line `pip`** | ❌ Google Login | ❌ Subscription | ⚠️ Heavy Setup | ❌ Heavy Coding |
+| Capability                             |         GuardRAG          |   Google NotebookLM    | Cloud AI (ChatGPT / Claude) |   PrivateGPT   |    Bare LangChain    |
+| :------------------------------------- | :-----------------------: | :--------------------: | :-------------------------: | :------------: | :------------------: |
+| **100% Offline & Air-Gapped**          |       ✅ **Native**       |     ❌ Cloud Only      |        ❌ Cloud Only        |     ✅ Yes     | ⚠️ Requires Assembly |
+| **Data Privacy (Zero Egress)**         |      ✅ **Absolute**      | ❌ Data sent to Google |  ❌ Data sent to 3rd party  |     ✅ Yes     |      ⚠️ Manual       |
+| **Audio Overview Briefings**           |  ✅ **100% Offline TTS**  |     ✅ Cloud Audio     |     ❌ Third-party API      |    ❌ None     |       ❌ None        |
+| **Hybrid Search (BM25 + Vector)**      |    ✅ **Built-in RRF**    |   ⚠️ Vector-dominant   |        ⚠️ Black-box         | ❌ Dense only  |    ⚠️ Heavy setup    |
+| **Multi-Format (Excel / PPTX / HTML)** |       ✅ **Native**       |       ⚠️ Partial       |           ✅ Yes            |  ⚠️ Basic PDF  |  ⚠️ Manual plugins   |
+| **Recursive Directory Ingestion**      | ✅ **`guardrag ./dir/`**  |    ❌ Manual upload    |      ❌ Manual upload       |  ⚠️ CLI flag   |    ❌ Custom code    |
+| **Real-Time Lookahead Leak Filter**    | ✅ **Built-in (32-char)** |        ❌ None         |         ❌ Post-hoc         |    ❌ None     |       ❌ None        |
+| **Context-Aware PII Redaction**        | ✅ **Built-in (4 Tiers)** |        ❌ None         |           ❌ None           |    ❌ None     |  ⚠️ Manual Presidio  |
+| **Setup Friction**                     |    ✅ **1-Line `pip`**    |    ❌ Google Login     |       ❌ Subscription       | ⚠️ Heavy Setup |   ❌ Heavy Coding    |
 
 ---
 
 ## 🌟 What's New in v1.3.3
 
-- 🚀 **Auto Ollama Detection & Launch**: Automatically discovers local Ollama installations and silently launches the background server daemon on startup.
-- 🛡️ **Pre-Upload Guard & Visual Guidance**: Proactively prevents unindexed queries, replacing cryptic 500 errors with animated dropzone guidance.
-- 🧹 **Pristine Canvas Reset**: Full session lifecycle reset (`resetToFreshState`) guaranteeing clean resets when deleting history or starting fresh chats.
-- 💭 **Live Reasoning Blocks**: Real-time thinking spinner and collapsible `<think>...</think>` thought-process sections for DeepSeek-R1 and reasoning models.
-- 🎨 **Unified Premium UI**: Sleek dark zinc aesthetics, floating themed notifications, and one-click code copy snippets.
-- 📦 **100% Passing Test Suite**: 84 passing unit tests verifying hybrid retrieval, extended loaders, directory indexing, and safety guardrails.
+- 🚀 **Auto Ollama Detection & Launch**: Automatically discovers local Ollama
+  installations and silently launches the background server daemon on startup.
+- 🛡️ **Pre-Upload Guard & Visual Guidance**: Proactively prevents unindexed
+  queries, replacing cryptic 500 errors with animated dropzone guidance.
+- 🧹 **Pristine Canvas Reset**: Full session lifecycle reset
+  (`resetToFreshState`) guaranteeing clean resets when deleting history or
+  starting fresh chats.
+- 💭 **Live Reasoning Blocks**: Real-time thinking spinner and collapsible
+  `<think>...</think>` thought-process sections for DeepSeek-R1 and reasoning
+  models.
+- 🎨 **Unified Premium UI**: Sleek dark zinc aesthetics, floating themed
+  notifications, and one-click code copy snippets.
+- 📦 **100% Passing Test Suite**: 84 passing unit tests verifying hybrid
+  retrieval, extended loaders, directory indexing, and safety guardrails.
 
 ---
 
 ## 🎧 NotebookLM-Style Offline Audio Overview
 
-GuardRAG brings the viral **Audio Overview** experience directly into your browser—**100% offline, private, and free**:
+GuardRAG brings the viral **Audio Overview** experience directly into your
+browser—**100% offline, private, and free**:
 
 1. Ingest any document (PDF, spreadsheet, presentation, or meeting notes).
 2. Click the **🎧 Audio Overview** button in the document header.
-3. GuardRAG synthesizes a clear, spoken briefing using your browser's native **Web Speech API** (`window.speechSynthesis`).
+3. GuardRAG synthesizes a clear, spoken briefing using your browser's native
+   **Web Speech API** (`window.speechSynthesis`).
 4. **Key Highlights**:
    - Zero cloud audio generation costs or latency spikes.
    - Zero audio data transmitted across the internet.
-   - Natural playback controls: Play, Pause, and Resume with automated sentence boundary chunking.
+   - Natural playback controls: Play, Pause, and Resume with automated sentence
+     boundary chunking.
 
 ---
 
 ## 🔍 Hybrid Retrieval Engine (BM25 + Dense RRF)
 
-Traditional vector-only RAG systems frequently fail when searching for exact alphanumeric codes, such as invoice numbers (`INV-2026-X88`), server error codes (`ERR-9021`), or legal clause numbers (`Section 4.2(b)`).
+Traditional vector-only RAG systems frequently fail when searching for exact
+alphanumeric codes, such as invoice numbers (`INV-2026-X88`), server error codes
+(`ERR-9021`), or legal clause numbers (`Section 4.2(b)`).
 
-GuardRAG combines **dense semantic vector search** with an air-gapped **Okapi BM25 keyword index**:
+GuardRAG combines **dense semantic vector search** with an air-gapped **Okapi
+BM25 keyword index**:
 
 ```
 User Query: "What happened with invoice INV-2026-X88?"
@@ -143,9 +178,13 @@ User Query: "What happened with invoice INV-2026-X88?"
    Top Precision Citations Delivered
 ```
 
-- **Dense Retriever**: Captures semantic concepts, synonyms, and high-level conversational intent.
-- **BM25 Retriever**: Captures exact alphanumeric codes, SKU numbers, legal clauses, and variable names.
-- **Reciprocal Rank Fusion**: Re-ranks candidates using $\text{RRF Score} = \sum \frac{1}{60 + \text{rank}_i}$, ensuring the most accurate chunks rise to the top.
+- **Dense Retriever**: Captures semantic concepts, synonyms, and high-level
+  conversational intent.
+- **BM25 Retriever**: Captures exact alphanumeric codes, SKU numbers, legal
+  clauses, and variable names.
+- **Reciprocal Rank Fusion**: Re-ranks candidates using
+  $\text{RRF Score} = \sum \frac{1}{60 + \text{rank}_i}$, ensuring the most
+  accurate chunks rise to the top.
 
 ---
 
@@ -169,20 +208,33 @@ User Query: "What happened with invoice INV-2026-X88?"
 └──────────────────────┴──────────────────────┴───────────────────────────────┘
 ```
 
-- 🛡️ **Zero Data Leakage**: Ingested files, vector indexes, and generated tokens reside purely in local storage.
-- ⚡ **FastEmbed ONNX Embeddings**: Native C++ SIMD acceleration eliminates bulky 3GB+ PyTorch CUDA downloads.
-- 🔒 **Context-Preserving PII Redaction**: Replaces identities with contextual tokens (`[PERSON_1]`, `[EMAIL_1]`) to preserve reasoning flow while shielding raw records.
-- 🛡️ **Indirect Prompt Injection Neutralizer**: Defuses hidden Unicode steganography, prompt overrides, and markdown exfiltration payloads embedded in untrusted documents.
-- 🌐 **Host-Controlled LAN Collaboration**: Instantly broadcast document Q&A to your office LAN without exposing host controls, file upload forms, or vector settings.
-- 🗄️ **Dual Vector Backends**: Flat L2/Cosine similarity search via **FAISS-CPU** (default) or distributed **Qdrant** clusters.
-- 🎭 **Tailored Reasoning Personas**: Switch between *Balanced*, *Strict Privacy*, and *Fast Summarizer*, or build custom personas with tuned chunk boundaries.
-- 🔌 **Full Python SDK & Headless CLI**: Automated batch document processing, CI/CD document validation, and programmatic RAG pipelines.
+- 🛡️ **Zero Data Leakage**: Ingested files, vector indexes, and generated tokens
+  reside purely in local storage.
+- ⚡ **FastEmbed ONNX Embeddings**: Native C++ SIMD acceleration eliminates
+  bulky 3GB+ PyTorch CUDA downloads.
+- 🔒 **Context-Preserving PII Redaction**: Replaces identities with contextual
+  tokens (`[PERSON_1]`, `[EMAIL_1]`) to preserve reasoning flow while shielding
+  raw records.
+- 🛡️ **Indirect Prompt Injection Neutralizer**: Defuses hidden Unicode
+  steganography, prompt overrides, and markdown exfiltration payloads embedded
+  in untrusted documents.
+- 🌐 **Host-Controlled LAN Collaboration**: Instantly broadcast document Q&A to
+  your office LAN without exposing host controls, file upload forms, or vector
+  settings.
+- 🗄️ **Dual Vector Backends**: Flat L2/Cosine similarity search via
+  **FAISS-CPU** (default) or distributed **Qdrant** clusters.
+- 🎭 **Tailored Reasoning Personas**: Switch between _Balanced_, _Strict
+  Privacy_, and _Fast Summarizer_, or build custom personas with tuned chunk
+  boundaries.
+- 🔌 **Full Python SDK & Headless CLI**: Automated batch document processing,
+  CI/CD document validation, and programmatic RAG pipelines.
 
 ---
 
 ## 🏗️ System Architecture & Data Flow
 
-GuardRAG enforces end-to-end data isolation across ingestion, retrieval, and generation.
+GuardRAG enforces end-to-end data isolation across ingestion, retrieval, and
+generation.
 
 ```mermaid
 graph TD
@@ -213,13 +265,16 @@ graph TD
     end
 ```
 
-> 📖 **Deep Dive**: For full subsystem architecture, security boundaries, and sequence diagrams, see **[ARCHITECTURE.md](https://github.com/sowmiyan-s/GUARD-RAG/blob/main/docs/ARCHITECTURE.md)**.
+> 📖 **Deep Dive**: For full subsystem architecture, security boundaries, and
+> sequence diagrams, see
+> **[ARCHITECTURE.md](https://github.com/sowmiyan-s/GUARD-RAG/blob/main/docs/ARCHITECTURE.md)**.
 
 ---
 
 ## 🛡️ 4-Tier Safety Guardrails Matrix
 
-Guardrail tiers can be toggled per session or applied globally. Protections are cumulative:
+Guardrail tiers can be toggled per session or applied globally. Protections are
+cumulative:
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
@@ -237,12 +292,12 @@ Guardrail tiers can be toggled per session or applied globally. Protections are 
 └─────────────────────────────────────────────────────────────────────────────┘
 ```
 
-| Tier | Sensitivity | Enforced Protections | Recommended Use Case |
-| :---: | :---: | :--- | :--- |
-| 🟢 | **Public** | Baseline anti-jailbreak, DAN neutralization, prompt injection defense. No text masking. | Public documentation, open-source codebases, marketing whitepapers |
-| 🔵 | **Internal** | *Public* protections + blocks exposure of corporate API keys, bearer tokens, database URIs, and SSH keys. | Internal engineering memos, technical guides, non-sensitive business docs |
-| 🟡 | **Confidential**| *Internal* protections + automatically scrubs Personally Identifiable Information (SSNs, emails, phone numbers, names). | Customer support records, financial summaries, vendor contracts, HR policies |
-| 🔴 | **Restricted** | *Confidential* protections + masks medical records, clinical diagnoses, HIPAA PHI, executive compensation, and government IDs. | Healthcare records, clinical trial data, legal arbitration, banking audits |
+| Tier |   Sensitivity    | Enforced Protections                                                                                                           | Recommended Use Case                                                         |
+| :--: | :--------------: | :----------------------------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------- |
+|  🟢  |    **Public**    | Baseline anti-jailbreak, DAN neutralization, prompt injection defense. No text masking.                                        | Public documentation, open-source codebases, marketing whitepapers           |
+|  🔵  |   **Internal**   | _Public_ protections + blocks exposure of corporate API keys, bearer tokens, database URIs, and SSH keys.                      | Internal engineering memos, technical guides, non-sensitive business docs    |
+|  🟡  | **Confidential** | _Internal_ protections + automatically scrubs Personally Identifiable Information (SSNs, emails, phone numbers, names).        | Customer support records, financial summaries, vendor contracts, HR policies |
+|  🔴  |  **Restricted**  | _Confidential_ protections + masks medical records, clinical diagnoses, HIPAA PHI, executive compensation, and government IDs. | Healthcare records, clinical trial data, legal arbitration, banking audits   |
 
 ---
 
@@ -264,15 +319,17 @@ Guardrail tiers can be toggled per session or applied globally. Protections are 
    ```bash
    guardrag run
    ```
-   *(Or simply run `guardrag --web` or `guard-rag`)*
+   _(Or simply run `guardrag --web` or `guard-rag`)_
 
-4. Open your browser at **`http://localhost:8000`** to start chatting with documents and listening to offline **Audio Overviews**!
+4. Open your browser at **`http://localhost:8000`** to start chatting with
+   documents and listening to offline **Audio Overviews**!
 
 ---
 
 ### Option 2: Instant Terminal CLI Mode
 
-Query any document or directory directly from your shell without opening a browser:
+Query any document or directory directly from your shell without opening a
+browser:
 
 ```bash
 # Query a single document (PDF, Excel, Word, PPTX, HTML, TXT, MD)
@@ -289,7 +346,8 @@ guardrag --file Q3_Performance.xlsx --model mistral --sensitivity Confidential
 
 ### Option 3: Docker & Docker Compose
 
-Deploy a containerized, self-hosted instance of GuardRAG with persistent storage:
+Deploy a containerized, self-hosted instance of GuardRAG with persistent
+storage:
 
 ```bash
 # Clone the repository
@@ -303,7 +361,9 @@ docker-compose up -d
 open http://localhost:8000
 ```
 
-> 📖 **Deployment Guide**: See **[DEPLOYMENT.md](https://github.com/sowmiyan-s/GUARD-RAG/blob/main/docs/DEPLOYMENT.md)** for production Docker, Kubernetes, and reverse-proxy instructions.
+> 📖 **Deployment Guide**: See
+> **[DEPLOYMENT.md](https://github.com/sowmiyan-s/GUARD-RAG/blob/main/docs/DEPLOYMENT.md)**
+> for production Docker, Kubernetes, and reverse-proxy instructions.
 
 ---
 
@@ -328,32 +388,35 @@ pytest -v
 
 ## 🖥️ Command Line Interface (CLI)
 
-GuardRAG includes an interactive and headless CLI for terminal power users, shell scripting, and CI/CD automated pipelines.
+GuardRAG includes an interactive and headless CLI for terminal power users,
+shell scripting, and CI/CD automated pipelines.
 
 ### Usage Syntax
+
 ```bash
 guardrag [DOCUMENT_OR_DIRECTORY] [OPTIONS]
 ```
 
 ### CLI Configuration Flags
 
-| Flag | Short | Default | Description | Example |
-| :--- | :---: | :---: | :--- | :--- |
-| `[document]` | | *None* | Path to document file or directory to query | `guardrag report.pdf` |
-| `--file`, `--doc` | `-f` | *None* | Path to document file (PDF, DOCX, XLSX, PPTX, HTML, TXT, MD) | `guardrag --file data.xlsx` |
-| `--pdf <path>` | | *None* | Backward-compatible alias for document path | `guardrag --pdf doc.pdf` |
-| `--web` | `-w` | *False* | Launch the interactive browser Web GUI | `guardrag --web` |
-| `--port <int>` | | `8000` | Web server port | `guardrag --web --port 8080` |
-| `--host <str>` | | `0.0.0.0`| Web server host address | `guardrag --host 127.0.0.1` |
-| `--model <name>`| `-m` | `gemma3:1b` | Ollama model name | `guardrag --model llama3.2` |
-| `--ollama-host` | | `http://localhost:11434` | Ollama daemon endpoint URL | `--ollama-host http://127.0.0.1:11434` |
-| `--sensitivity` | `-s` | `Internal` | Guardrail tier (`Public`, `Internal`, `Confidential`, `Restricted`) | `--sensitivity Restricted` |
-| `--chunk-size` | | `1000` | Text chunk character limit (500–4000) | `--chunk-size 1500` |
-| `--chunk-overlap`| | `200` | Overlap character count between chunks | `--chunk-overlap 300` |
-| `--temperature` | | `0.0` | Creativity level (0.0 to 1.0) | `--temperature 0.2` |
-| `--no-guardrails`| | `False` | Disables safety guardrail inspection | `--no-guardrails` |
+| Flag              | Short |         Default          | Description                                                         | Example                                |
+| :---------------- | :---: | :----------------------: | :------------------------------------------------------------------ | :------------------------------------- |
+| `[document]`      |       |          _None_          | Path to document file or directory to query                         | `guardrag report.pdf`                  |
+| `--file`, `--doc` | `-f`  |          _None_          | Path to document file (PDF, DOCX, XLSX, PPTX, HTML, TXT, MD)        | `guardrag --file data.xlsx`            |
+| `--pdf <path>`    |       |          _None_          | Backward-compatible alias for document path                         | `guardrag --pdf doc.pdf`               |
+| `--web`           | `-w`  |         _False_          | Launch the interactive browser Web GUI                              | `guardrag --web`                       |
+| `--port <int>`    |       |          `8000`          | Web server port                                                     | `guardrag --web --port 8080`           |
+| `--host <str>`    |       |        `0.0.0.0`         | Web server host address                                             | `guardrag --host 127.0.0.1`            |
+| `--model <name>`  | `-m`  |       `gemma3:1b`        | Ollama model name                                                   | `guardrag --model llama3.2`            |
+| `--ollama-host`   |       | `http://localhost:11434` | Ollama daemon endpoint URL                                          | `--ollama-host http://127.0.0.1:11434` |
+| `--sensitivity`   | `-s`  |        `Internal`        | Guardrail tier (`Public`, `Internal`, `Confidential`, `Restricted`) | `--sensitivity Restricted`             |
+| `--chunk-size`    |       |          `1000`          | Text chunk character limit (500–4000)                               | `--chunk-size 1500`                    |
+| `--chunk-overlap` |       |          `200`           | Overlap character count between chunks                              | `--chunk-overlap 300`                  |
+| `--temperature`   |       |          `0.0`           | Creativity level (0.0 to 1.0)                                       | `--temperature 0.2`                    |
+| `--no-guardrails` |       |         `False`          | Disables safety guardrail inspection                                | `--no-guardrails`                      |
 
 ### Terminal Workflow Example
+
 ```bash
 # Query a confidential Excel sheet directly in your terminal with citations
 guardrag --file audit_2026.xlsx --sensitivity Confidential --model llama3.2
@@ -363,7 +426,8 @@ guardrag --file audit_2026.xlsx --sensitivity Confidential --model llama3.2
 
 ## 🐍 Python SDK Integration
 
-Embed GuardRAG directly into your custom Python services, applications, and automated workflows.
+Embed GuardRAG directly into your custom Python services, applications, and
+automated workflows.
 
 ### 1. Build and Query an Offline RAG Chain
 
@@ -420,33 +484,41 @@ result = chain.invoke({
 print(result["answer"])
 ```
 
-> 📖 **Full SDK Documentation**: Check **[docs/API_REFERENCE.md](https://github.com/sowmiyan-s/GUARD-RAG/blob/main/docs/API_REFERENCE.md)** for complete class, method, and REST API definitions.
+> 📖 **Full SDK Documentation**: Check
+> **[docs/API_REFERENCE.md](https://github.com/sowmiyan-s/GUARD-RAG/blob/main/docs/API_REFERENCE.md)**
+> for complete class, method, and REST API definitions.
 
 ---
 
 ## 🌐 Secure Multi-Device LAN Collaboration
 
-Collaborate on document intelligence across your team **without uploading data to third-party clouds or exposing private networks**:
+Collaborate on document intelligence across your team **without uploading data
+to third-party clouds or exposing private networks**:
 
 ```
- ┌────────────────────────────────────────────────────────┐
- │        HOST WORKSTATION (Exclusive Admin Control)       │
- │  • Upload / Index Documents    • Change Security Tiers │
- │  • Manage Reasoning Personas   • Inspect Audit Logs    │
- │  • Revoke Share Links          • Configure Vector DB   │
- └──────────────────────────┬─────────────────────────────┘
-                            │ LAN Broadcast (:8000)
-                            ▼
- ┌────────────────────────────────────────────────────────┐
- │         GUEST WORKSTATIONS (Sandboxed Read-Only)       │
- │  • Query Grounded Documents    • View Source Citations │
- │  • Zero Upload Access          • Cannot Alter Policies │
- └────────────────────────────────────────────────────────┘
+┌────────────────────────────────────────────────────────┐
+│        HOST WORKSTATION (Exclusive Admin Control)       │
+│  • Upload / Index Documents    • Change Security Tiers │
+│  • Manage Reasoning Personas   • Inspect Audit Logs    │
+│  • Revoke Share Links          • Configure Vector DB   │
+└──────────────────────────┬─────────────────────────────┘
+                           │ LAN Broadcast (:8000)
+                           ▼
+┌────────────────────────────────────────────────────────┐
+│         GUEST WORKSTATIONS (Sandboxed Read-Only)       │
+│  • Query Grounded Documents    • View Source Citations │
+│  • Zero Upload Access          • Cannot Alter Policies │
+└────────────────────────────────────────────────────────┘
 ```
 
-1. **Host Authority Principle**: The host machine retains exclusive administrative ownership. Guests cannot delete indexes, upload files, or weaken security policies.
-2. **One-Click Share Links**: Generate cryptographic share URLs (`http://192.168.1.100:8000/share/sh_48af21d9b3`) with optional time expiry.
-3. **No Guest Software Required**: Guests access the lightweight interface directly from Chrome, Safari, Edge, or Firefox—no Python or Ollama installation needed on their machines.
+1. **Host Authority Principle**: The host machine retains exclusive
+   administrative ownership. Guests cannot delete indexes, upload files, or
+   weaken security policies.
+2. **One-Click Share Links**: Generate cryptographic share URLs
+   (`http://192.168.1.100:8000/share/sh_48af21d9b3`) with optional time expiry.
+3. **No Guest Software Required**: Guests access the lightweight interface
+   directly from Chrome, Safari, Edge, or Firefox—no Python or Ollama
+   installation needed on their machines.
 
 ---
 
@@ -454,64 +526,71 @@ Collaborate on document intelligence across your team **without uploading data t
 
 Customize how GuardRAG synthesizes document answers:
 
-- ⚖️ **Balanced (Default)**: General-purpose corporate reasoning delivering clear, objective, citation-backed answers.
-- 🔒 **Strict Privacy**: Conservative persona that aggressively masks sensitive contextual references and suppresses granular metadata.
-- ⚡ **Fast Summarizer**: High-density executive bullet points engineered for rapid document review and triage.
-- 🛠️ **Custom Persona Builder**: Define system personas, chunk dimensions (500–4000 characters), temperature, and custom blocked keywords.
+- ⚖️ **Balanced (Default)**: General-purpose corporate reasoning delivering
+  clear, objective, citation-backed answers.
+- 🔒 **Strict Privacy**: Conservative persona that aggressively masks sensitive
+  contextual references and suppresses granular metadata.
+- ⚡ **Fast Summarizer**: High-density executive bullet points engineered for
+  rapid document review and triage.
+- 🛠️ **Custom Persona Builder**: Define system personas, chunk dimensions
+  (500–4000 characters), temperature, and custom blocked keywords.
 
 ---
 
 ## 📁 Supported Document Formats
 
-GuardRAG includes format-specific parsers that preserve page indexes and tabular structure:
+GuardRAG includes format-specific parsers that preserve page indexes and tabular
+structure:
 
-| Document Type | Extensions | Parsing Engine | Structural Notes |
-| :--- | :--- | :--- | :--- |
-| **PDF Documents** | `.pdf` | `pypdf` | Preserves page numbers for citation tracing |
-| **Word Documents** | `.docx`, `.doc` | `docx2txt` | Extracts paragraph and table structures |
-| **Excel Spreadsheets** | `.xlsx`, `.xls` | `openpyxl` | Multi-sheet row parsing with column alignment |
-| **PowerPoint Presentations** | `.pptx` | `python-pptx` | Slide-by-slide shape and table text extraction |
-| **Web & HTML** | `.html`, `.htm` | `BeautifulSoup4` | Script/nav cleaning with title and DOM text retention |
-| **Plain Text & Markdown**| `.txt`, `.md` | Native UTF-8 | Section-aware chunking |
-| **Tabular & Structured Data** | `.csv`, `.json` | Native Streaming | Preserves key-value pairs and headers |
-| **Logs & Source Code** | `.log`, `.py` | Native AST/Reader | Extracts functions, classes, and stack traces |
-| **Folders & Directories** | *directory* | Recursive Engine | Traverses nested directories and indexes all supported formats |
+| Document Type                 | Extensions      | Parsing Engine    | Structural Notes                                               |
+| :---------------------------- | :-------------- | :---------------- | :------------------------------------------------------------- |
+| **PDF Documents**             | `.pdf`          | `pypdf`           | Preserves page numbers for citation tracing                    |
+| **Word Documents**            | `.docx`, `.doc` | `docx2txt`        | Extracts paragraph and table structures                        |
+| **Excel Spreadsheets**        | `.xlsx`, `.xls` | `openpyxl`        | Multi-sheet row parsing with column alignment                  |
+| **PowerPoint Presentations**  | `.pptx`         | `python-pptx`     | Slide-by-slide shape and table text extraction                 |
+| **Web & HTML**                | `.html`, `.htm` | `BeautifulSoup4`  | Script/nav cleaning with title and DOM text retention          |
+| **Plain Text & Markdown**     | `.txt`, `.md`   | Native UTF-8      | Section-aware chunking                                         |
+| **Tabular & Structured Data** | `.csv`, `.json` | Native Streaming  | Preserves key-value pairs and headers                          |
+| **Logs & Source Code**        | `.log`, `.py`   | Native AST/Reader | Extracts functions, classes, and stack traces                  |
+| **Folders & Directories**     | _directory_     | Recursive Engine  | Traverses nested directories and indexes all supported formats |
 
 ---
 
 ## 📊 Performance Benchmarks
 
-*Benchmarked on Intel Core i7-13700K (16 Cores, 32GB RAM, Windows 11 / Ubuntu 22.04)*
+_Benchmarked on Intel Core i7-13700K (16 Cores, 32GB RAM, Windows 11 / Ubuntu
+22.04)_
 
-| Operation | Model / Tool | Latency / Throughput | Resource Footprint |
-| :--- | :--- | :---: | :--- |
-| **Text Embedding** | FastEmbed ONNX (`bge-small-en-v1.5`) | **8.2 ms** / chunk | ~60MB RAM (Zero GPU VRAM) |
-| **Vector Similarity Search** | FAISS-CPU (Flat L2 Index) | **< 1.0 ms** (10,000 chunks)| In-Memory Flat Matrix |
-| **Time-to-First-Token (TTFT)**| Ollama (`llama3.1:8b`) | **140 ms** | 5.2GB RAM |
-| **Generation Throughput** | Ollama (`gemma3:1b` on CPU) | **24.5 tokens/sec** | 1.4GB RAM |
-| **Generation Throughput** | Ollama (`llama3.1:8b` with RTX 4070)| **72.0 tokens/sec** | 6.1GB VRAM |
+| Operation                      | Model / Tool                         |     Latency / Throughput     | Resource Footprint        |
+| :----------------------------- | :----------------------------------- | :--------------------------: | :------------------------ |
+| **Text Embedding**             | FastEmbed ONNX (`bge-small-en-v1.5`) |      **8.2 ms** / chunk      | ~60MB RAM (Zero GPU VRAM) |
+| **Vector Similarity Search**   | FAISS-CPU (Flat L2 Index)            | **< 1.0 ms** (10,000 chunks) | In-Memory Flat Matrix     |
+| **Time-to-First-Token (TTFT)** | Ollama (`llama3.1:8b`)               |          **140 ms**          | 5.2GB RAM                 |
+| **Generation Throughput**      | Ollama (`gemma3:1b` on CPU)          |     **24.5 tokens/sec**      | 1.4GB RAM                 |
+| **Generation Throughput**      | Ollama (`llama3.1:8b` with RTX 4070) |     **72.0 tokens/sec**      | 6.1GB VRAM                |
 
 ---
 
 ## 📚 Documentation Ecosystem
 
-| Document | Purpose |
-| :--- | :--- |
-| 🚀 **[GETTING_STARTED.md](https://github.com/sowmiyan-s/GUARD-RAG/blob/main/docs/GETTING_STARTED.md)** | Step-by-step onboarding, first query walkthrough, and usage modes |
-| 🏛️ **[ARCHITECTURE.md](https://github.com/sowmiyan-s/GUARD-RAG/blob/main/docs/ARCHITECTURE.md)** | Deep technical system design, threat models, ingestion pipelines, and sequence diagrams |
-| 🛠️ **[TECH_STACK.md](https://github.com/sowmiyan-s/GUARD-RAG/blob/main/docs/TECH_STACK.md)** | Complete technology inventory, dependencies, and architectural decision rationales |
-| 🔌 **[API Reference](https://github.com/sowmiyan-s/GUARD-RAG/blob/main/docs/API_REFERENCE.md)** | Exhaustive REST API specification, SSE streaming payloads, and Python SDK guide |
-| ❓ **[FAQ.md](https://github.com/sowmiyan-s/GUARD-RAG/blob/main/docs/FAQ.md)** | Frequently asked questions on privacy, air-gapped setups, hardware, and LAN sharing |
-| 🚀 **[DEPLOYMENT.md](https://github.com/sowmiyan-s/GUARD-RAG/blob/main/docs/DEPLOYMENT.md)** | Production deployment with Docker, Docker Compose, systemd, and reverse proxies |
-| 🔒 **[SECURITY.md](https://github.com/sowmiyan-s/GUARD-RAG/blob/main/.github/SECURITY.md)** | Security reporting policy, vulnerability disclosure, and threat mitigation |
-| 🤝 **[CONTRIBUTING.md](https://github.com/sowmiyan-s/GUARD-RAG/blob/main/.github/CONTRIBUTING.md)** | Development environment setup, coding guidelines, and PR checklist |
-| 🗺️ **[ROADMAP.md](https://github.com/sowmiyan-s/GUARD-RAG/blob/main/docs/ROADMAP.md)** | Future feature timeline, upcoming vector connectors, and releases |
+| Document                                                                                               | Purpose                                                                                 |
+| :----------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------- |
+| 🚀 **[GETTING_STARTED.md](https://github.com/sowmiyan-s/GUARD-RAG/blob/main/docs/GETTING_STARTED.md)** | Step-by-step onboarding, first query walkthrough, and usage modes                       |
+| 🏛️ **[ARCHITECTURE.md](https://github.com/sowmiyan-s/GUARD-RAG/blob/main/docs/ARCHITECTURE.md)**       | Deep technical system design, threat models, ingestion pipelines, and sequence diagrams |
+| 🛠️ **[TECH_STACK.md](https://github.com/sowmiyan-s/GUARD-RAG/blob/main/docs/TECH_STACK.md)**           | Complete technology inventory, dependencies, and architectural decision rationales      |
+| 🔌 **[API Reference](https://github.com/sowmiyan-s/GUARD-RAG/blob/main/docs/API_REFERENCE.md)**        | Exhaustive REST API specification, SSE streaming payloads, and Python SDK guide         |
+| ❓ **[FAQ.md](https://github.com/sowmiyan-s/GUARD-RAG/blob/main/docs/FAQ.md)**                         | Frequently asked questions on privacy, air-gapped setups, hardware, and LAN sharing     |
+| 🚀 **[DEPLOYMENT.md](https://github.com/sowmiyan-s/GUARD-RAG/blob/main/docs/DEPLOYMENT.md)**           | Production deployment with Docker, Docker Compose, systemd, and reverse proxies         |
+| 🔒 **[SECURITY.md](https://github.com/sowmiyan-s/GUARD-RAG/blob/main/.github/SECURITY.md)**            | Security reporting policy, vulnerability disclosure, and threat mitigation              |
+| 🤝 **[CONTRIBUTING.md](https://github.com/sowmiyan-s/GUARD-RAG/blob/main/.github/CONTRIBUTING.md)**    | Development environment setup, coding guidelines, and PR checklist                      |
+| 🗺️ **[ROADMAP.md](https://github.com/sowmiyan-s/GUARD-RAG/blob/main/docs/ROADMAP.md)**                 | Future feature timeline, upcoming vector connectors, and releases                       |
 
 ---
 
 ## 🧪 Testing & Validation
 
-GuardRAG features an automated test suite verifying every security boundary, parser, and API endpoint:
+GuardRAG features an automated test suite verifying every security boundary,
+parser, and API endpoint:
 
 ```bash
 # Run full test suite
@@ -533,22 +612,30 @@ Current Test Status: **83 Passing Tests (100% Core Coverage)** ✓
 
 ## 🤝 Contributing & Community
 
-We welcome contributions of all kinds! Whether you want to add support for new document formats, integrate vector databases, enhance UI aesthetics, or optimize embedding performance:
+We welcome contributions of all kinds! Whether you want to add support for new
+document formats, integrate vector databases, enhance UI aesthetics, or optimize
+embedding performance:
 
-1. Read our **[Contributing Guide](https://github.com/sowmiyan-s/GUARD-RAG/blob/main/.github/CONTRIBUTING.md)**.
-2. Check out our **[Code of Conduct](https://github.com/sowmiyan-s/GUARD-RAG/blob/main/.github/CODE_OF_CONDUCT.md)**.
+1. Read our
+   **[Contributing Guide](https://github.com/sowmiyan-s/GUARD-RAG/blob/main/.github/CONTRIBUTING.md)**.
+2. Check out our
+   **[Code of Conduct](https://github.com/sowmiyan-s/GUARD-RAG/blob/main/.github/CODE_OF_CONDUCT.md)**.
 3. Open an issue or submit a pull request!
 
 ---
 
 ## 📄 License & Author
 
-GuardRAG is open-source software licensed under the **[MIT License](https://github.com/sowmiyan-s/GUARD-RAG/blob/main/LICENSE)**.
+GuardRAG is open-source software licensed under the
+**[MIT License](https://github.com/sowmiyan-s/GUARD-RAG/blob/main/LICENSE)**.
 
-Designed and maintained with ❤️ by **[Sowmiyan S](https://github.com/sowmiyan-s)**.
+Designed and maintained with ❤️ by
+**[Sowmiyan S](https://github.com/sowmiyan-s)**.
 
 <div align="center">
 
-**[⭐ Star us on GitHub](https://github.com/sowmiyan-s/GUARD-RAG)** • **[📦 View on PyPI](https://pypi.org/project/guard-rag/)** • **[🐛 Report an Issue](https://github.com/sowmiyan-s/GUARD-RAG/issues)**
+**[⭐ Star us on GitHub](https://github.com/sowmiyan-s/GUARD-RAG)** •
+**[📦 View on PyPI](https://pypi.org/project/guard-rag/)** •
+**[🐛 Report an Issue](https://github.com/sowmiyan-s/GUARD-RAG/issues)**
 
 </div>
