@@ -1,9 +1,20 @@
 import React, { useRef, useState } from 'react';
 import { AnimatePresence, motion, useScroll, useTransform } from 'framer-motion';
 import { PRODUCT_SCREENSHOTS } from '../data/guardragData';
+import { BorderBeam } from './BorderBeam';
+import { GuardRAGMotionDemo } from './GuardRAGMotionDemo';
+
+const MOTION_TAB = {
+  id: 'motion',
+  label: 'Product Film (30s)',
+  badge: '30s Interactive Film',
+  title: 'GuardRAG 30-Second Product Walkthrough',
+  caption:
+    'Logo reveal, local document indexing, live 4-tier security switching, grounded Q&A citations, and LAN team sharing.',
+};
 
 export const ProductShowcase: React.FC = () => {
-  const [activeId, setActiveId] = useState(PRODUCT_SCREENSHOTS[0].id);
+  const [activeId, setActiveId] = useState<string>('motion');
   const stageRef = useRef<HTMLDivElement>(null);
 
   const { scrollYProgress } = useScroll({
@@ -15,7 +26,11 @@ export const ProductShowcase: React.FC = () => {
   const scale = useTransform(scrollYProgress, [0, 1], [0.98, 1]);
   const opacity = useTransform(scrollYProgress, [0, 0.3], [0.9, 1]);
 
-  const activeTab = PRODUCT_SCREENSHOTS.find((t) => t.id === activeId) ?? PRODUCT_SCREENSHOTS[0];
+  const isMotion = activeId === 'motion';
+  const activeTab = isMotion
+    ? MOTION_TAB
+    : PRODUCT_SCREENSHOTS.find((t) => t.id === activeId) ?? PRODUCT_SCREENSHOTS[0];
+  const allTabs = [MOTION_TAB, ...PRODUCT_SCREENSHOTS];
 
   return (
     <section id="showcase" ref={stageRef} className="relative pb-24 pt-20 sm:pt-28">
@@ -35,8 +50,8 @@ export const ProductShowcase: React.FC = () => {
         </div>
 
         {/* Clean Architectural Underline Tab Switcher */}
-        <div className="mx-auto mb-10 flex max-w-3xl flex-wrap items-center justify-center gap-6 border-b border-white/[0.08]">
-          {PRODUCT_SCREENSHOTS.map((tab) => {
+        <div className="mx-auto mb-10 flex max-w-4xl flex-wrap items-center justify-center gap-6 border-b border-white/[0.08]">
+          {allTabs.map((tab) => {
             const isActive = tab.id === activeId;
             return (
               <button
@@ -73,8 +88,9 @@ export const ProductShowcase: React.FC = () => {
           />
           <motion.div
             style={{ rotateX, scale, opacity }}
-            className="relative overflow-hidden border border-white/[0.12] bg-[#060709] shadow-[0_32px_90px_-20px_rgba(0,0,0,0.9)]"
+            className="relative overflow-hidden rounded-2xl border border-white/[0.12] bg-[#060709] shadow-[0_32px_90px_-20px_rgba(0,0,0,0.9)]"
           >
+            <BorderBeam size={280} duration={14} colorFrom="#00b91e" colorTo="#10b981" />
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-x-0 top-0 z-20 h-px bg-gradient-to-r from-transparent via-[#00b91e]/45 to-transparent"
@@ -96,19 +112,25 @@ export const ProductShowcase: React.FC = () => {
               </span>
             </div>
 
-            <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#121214]">
-              <AnimatePresence mode="wait">
-                <motion.img
-                  key={activeTab.id}
-                  src={activeTab.src}
-                  alt={activeTab.title}
-                  initial={{ opacity: 0, scale: 1.01 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.99 }}
-                  transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-                  className="h-full w-full object-cover object-top"
-                />
-              </AnimatePresence>
+            <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#060709]">
+              {isMotion ? (
+                <div className="h-full w-full">
+                  <GuardRAGMotionDemo />
+                </div>
+              ) : (
+                <AnimatePresence mode="wait">
+                  <motion.img
+                    key={activeTab.id}
+                    src={(activeTab as (typeof PRODUCT_SCREENSHOTS)[number]).src}
+                    alt={activeTab.title}
+                    initial={{ opacity: 0, scale: 1.01 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.99 }}
+                    transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+                    className="h-full w-full object-cover object-top"
+                  />
+                </AnimatePresence>
+              )}
             </div>
 
             <div className="flex flex-col justify-between gap-3 border-t border-white/[0.08] bg-[#0e0e12] px-7 py-5 sm:flex-row sm:items-center">

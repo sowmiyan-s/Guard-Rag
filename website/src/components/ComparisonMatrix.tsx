@@ -60,30 +60,30 @@ export const ComparisonMatrix: React.FC = () => {
   return (
     <section
       id="comparison"
-      className="relative border-t border-zinc-200 bg-[#fafafa] pt-20 sm:pt-28 dark:border-white/[0.08] dark:bg-[#060709]"
+      className="relative border-t border-white/[0.08] bg-[#060709] pt-20 sm:pt-28"
     >
       {/* Centered Section Header */}
       <div className="mx-auto mb-14 max-w-3xl px-6 text-center">
-        <div className="mb-3 font-mono text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+        <div className="mb-3 font-mono text-xs font-semibold uppercase tracking-wider text-[#00b91e]">
           Private Alternative to Cloud AI
         </div>
-        <h2 className="text-3xl font-semibold tracking-[-0.03em] text-zinc-950 dark:text-white sm:text-5xl">
+        <h2 className="text-3xl font-semibold tracking-[-0.03em] text-white sm:text-5xl">
           How GuardRAG compares.
         </h2>
-        <p className="mt-4 text-base leading-relaxed text-zinc-600 dark:text-zinc-400 sm:text-lg">
+        <p className="mt-4 text-base leading-relaxed text-zinc-400 sm:text-lg">
           Built for complete ownership, privacy control, and zero cloud dependency.
         </p>
       </div>
 
       {/* Edge-to-Edge Architectural Comparison Grid */}
-      <div className="w-full overflow-x-auto border-y border-zinc-200 bg-white dark:border-white/[0.08] dark:bg-[#060709]">
+      <div className="w-full overflow-x-auto border-y border-white/[0.08] bg-[#060709]">
         <table className="w-full min-w-[780px] border-collapse text-left">
           <thead>
-            <tr className="border-b border-zinc-200 bg-zinc-50 dark:border-white/[0.08] dark:bg-[#08090d]">
-              <th className="w-[26%] px-8 py-6 text-xs font-mono font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 sm:px-12 lg:px-16">
+            <tr className="border-b border-white/[0.08] bg-[#08090d]">
+              <th className="w-[26%] px-8 py-6 font-mono text-xs font-semibold uppercase tracking-wider text-zinc-400 sm:px-12 lg:px-16">
                 Feature
               </th>
-              <th className="relative w-[26%] border-x border-[#00b91e]/30 bg-gradient-to-b from-[#00b91e]/[0.1] to-[#00b91e]/[0.03] px-8 py-6 sm:px-10 dark:from-[#00b91e]/[0.12] dark:to-[#00b91e]/[0.04]">
+              <th className="relative w-[26%] border-x border-[#00b91e]/30 bg-gradient-to-b from-[#00b91e]/[0.12] to-[#00b91e]/[0.03] px-8 py-6 sm:px-10">
                 <div
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-[#00b91e] to-transparent"
@@ -102,14 +102,14 @@ export const ComparisonMatrix: React.FC = () => {
                   </div>
                 </div>
               </th>
-              <th className="w-[24%] border-r border-zinc-200 px-8 py-6 sm:px-10 dark:border-white/[0.06]">
-                <div className="text-base font-semibold text-zinc-800 dark:text-zinc-200">
+              <th className="w-[24%] border-r border-white/[0.06] px-8 py-6 sm:px-10">
+                <div className="text-base font-semibold text-zinc-200">
                   Cloud AI Assistants
                 </div>
                 <div className="font-mono text-[11px] text-zinc-500">NotebookLM · Claude · ChatGPT</div>
               </th>
               <th className="w-[24%] px-8 py-6 sm:px-10">
-                <div className="text-base font-semibold text-zinc-800 dark:text-zinc-200">
+                <div className="text-base font-semibold text-zinc-200">
                   DIY / Self-Hosted
                 </div>
                 <div className="font-mono text-[11px] text-zinc-500">Custom LangChain · Scripts</div>
@@ -117,7 +117,7 @@ export const ComparisonMatrix: React.FC = () => {
             </tr>
           </thead>
 
-          <tbody className="divide-y divide-zinc-200 dark:divide-white/[0.08]">
+          <tbody className="divide-y divide-white/[0.08]">
             {COMPARISON_ROWS.map((row) => (
               <tr
                 key={row.capability}

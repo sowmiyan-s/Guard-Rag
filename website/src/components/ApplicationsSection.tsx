@@ -49,50 +49,51 @@ export const ApplicationsSection: React.FC = () => {
   return (
     <section
       id="applications"
-      className="relative border-t border-zinc-200 bg-[#fafafa] pt-20 sm:pt-28 dark:border-white/[0.08] dark:bg-[#060709]"
+      className="relative border-t border-white/[0.08] bg-[#060709] pt-20 sm:pt-28"
     >
       {/* Centered Section Header */}
       <div className="mx-auto mb-16 max-w-3xl px-6 text-center">
-        <div className="mb-3 font-mono text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+        <div className="mb-3 font-mono text-xs font-semibold uppercase tracking-wider text-[#00b91e]">
           Applications &amp; Control
         </div>
-        <h2 className="text-3xl font-semibold tracking-[-0.03em] text-zinc-950 dark:text-white sm:text-5xl">
+        <h2 className="text-3xl font-semibold tracking-[-0.03em] text-white sm:text-5xl">
           Built for real-world control.
         </h2>
       </div>
 
       {/* Edge-to-Edge Alternating Split Rows */}
-      <div className="w-full border-y border-zinc-200 divide-y divide-zinc-200 dark:border-white/[0.08] dark:divide-white/[0.08]">
+      <div className="w-full border-y border-white/[0.08] divide-y divide-white/[0.08]">
         {APPLICATIONS.map((item, idx) => {
           const imageFirst = idx % 2 === 0;
           return (
-            <div key={item.title} className="grid w-full grid-cols-1 lg:grid-cols-2">
-              {/* Image Cell (framed cleanly in dark studio obsidian so 3D renders pop in both themes) */}
+            <div key={item.title} className="group grid w-full grid-cols-1 lg:grid-cols-2">
               <div
                 className={`relative aspect-[16/10] w-full overflow-hidden bg-[#050608] ${
                   imageFirst
-                    ? 'lg:order-1 lg:border-r lg:border-zinc-200 dark:lg:border-white/[0.08]'
-                    : 'lg:order-2 lg:border-l lg:border-zinc-200 dark:lg:border-white/[0.08]'
+                    ? 'lg:order-1 lg:border-r lg:border-white/[0.08]'
+                    : 'lg:order-2 lg:border-l lg:border-white/[0.08]'
                 }`}
               >
                 <img
                   src={item.image}
                   alt={item.alt}
                   loading="lazy"
-                  className="h-full w-full object-cover object-center"
+                  className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.02]"
                 />
               </div>
 
-              {/* Text Cell */}
               <div
-                className={`flex flex-col justify-center bg-white px-8 py-14 sm:px-14 lg:px-20 xl:px-28 lg:py-20 dark:bg-[#060709] ${
+                className={`flex flex-col justify-center bg-[#060709] px-8 py-14 sm:px-14 lg:px-20 xl:px-28 lg:py-20 ${
                   imageFirst ? 'lg:order-2' : 'lg:order-1'
                 }`}
               >
-                <h3 className="text-2xl font-semibold tracking-[-0.02em] text-zinc-950 dark:text-white sm:text-3xl lg:text-4xl leading-tight">
+                <div className="mb-4 font-mono text-xs font-semibold tracking-wider text-[#00b91e]">
+                  0{idx + 1}
+                </div>
+                <h3 className="text-2xl font-semibold leading-tight tracking-[-0.02em] text-white sm:text-3xl lg:text-4xl">
                   {item.title}
                 </h3>
-                <p className="mt-5 max-w-xl text-base leading-relaxed text-zinc-600 dark:text-zinc-400 sm:text-lg">
+                <p className="mt-5 max-w-xl text-base leading-relaxed text-zinc-400 sm:text-lg">
                   {item.description}
                 </p>
               </div>

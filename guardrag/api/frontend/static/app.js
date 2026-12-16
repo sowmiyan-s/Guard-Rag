@@ -594,7 +594,7 @@ async function refreshHealth() {
       opt.selected = true;
       modelSelect.appendChild(opt);
       if (modalModel) modalModel.appendChild(opt.cloneNode(true));
-      if (topLbl) topLbl.textContent = 'No Models';
+      if (topLbl) topLbl.textContent = 'No model (ollama pull)';
       state.selectedModel = '';
     } else {
       models.forEach(m => {
@@ -1326,7 +1326,7 @@ async function loadStoredSession(col) {
         db_id: col.db_id,
         model: modelSelect.value,
         ollama_host: getOllamaEndpoint(),
-        system_prompt: activeProfile.goal || '',
+        system_prompt: ($('modalSystemPrompt')?.value || '').trim() || activeProfile.goal || '',
       }),
     });
 
@@ -1501,11 +1501,10 @@ function startIngestionProgressAnimation() {
   ingestionStartTime = Date.now();
   
   const stages = [
-    { sec: 0, pct: 15, label: 'Stage 1 of 4: Content Parsing', text: 'Reading file stream & parsing document layout...' },
-    { sec: 2, pct: 38, label: 'Stage 2 of 4: Sanitization & PII', text: 'Filtering prompt injections & masking sensitive PII tokens...' },
-    { sec: 5, pct: 64, label: 'Stage 3 of 4: Vector & BM25 Embedding', text: 'Computing semantic embeddings & Okapi BM25 keyword index...' },
-    { sec: 9, pct: 86, label: 'Stage 4 of 4: Local Vector Persist', text: 'Persisting local vector database & assembling hybrid RAG chain...' },
-    { sec: 14, pct: 94, label: 'Stage 4 of 4: Finalizing Chain', text: 'Calibrating retriever weights & warming local response cache...' }
+    { sec: 0, pct: 18, label: 'Reading', text: 'Reading document...' },
+    { sec: 2, pct: 45, label: 'Sanitizing', text: 'Applying privacy guardrails...' },
+    { sec: 5, pct: 74, label: 'Indexing', text: 'Indexing document chunks...' },
+    { sec: 9, pct: 92, label: 'Finalizing', text: 'Preparing workspace...' }
   ];
 
   function update() {
@@ -1542,9 +1541,9 @@ function stopIngestionProgressAnimation(isSuccess = true, count = 1) {
   if (isSuccess) {
     if (fill) fill.style.width = '100%';
     if (percent) percent.textContent = '100%';
-    if (stepLabel) stepLabel.textContent = 'Completed';
+    if (stepLabel) stepLabel.textContent = 'Ready';
     if (stageText) {
-      stageText.innerHTML = `<span style="color:var(--accent); font-weight:700;">✓</span> Successfully embedded ${count} document(s) into local store`;
+      stageText.innerHTML = `<span style="color:var(--accent); font-weight:600;">✓</span> Indexed ${count} document(s)`;
     }
     setTimeout(() => {
       if (card) card.style.display = 'none';
@@ -1564,7 +1563,11 @@ btnProcess.addEventListener('click', processDocuments);
 async function processDocuments() {
   if (state.isProcessing || !state.selectedFiles.length) return;
   if (!state.ollamaRunning) {
-    toast('Ollama is not running. Set the Ollama Endpoint in the sidebar.', 'error');
+    toast('Ollama is not running. Start Ollama from the top bar or configure it in Settings.', 'error');
+    return;
+  }
+  if (!modelSelect.value) {
+    toast('No Ollama model found. Run "ollama pull qwen2.5:3b" in a terminal first.', 'error');
     return;
   }
 
@@ -1573,7 +1576,7 @@ async function processDocuments() {
   btnReset.disabled = true;
   btnProcess.innerHTML = '<span class="ingestion-spinner" style="width:12px;height:12px;border-width:1.5px;border-top-color:#000;display:inline-block;vertical-align:middle;margin-right:5px;"></span> Processing...';
   
-  setUploadStatus('<span style="display:inline-flex; align-items:center; gap:0.4rem; color:var(--accent); font-weight:600;"><span class="ingestion-spinner" style="width:12px;height:12px;"></span> Ingesting documents...</span>', 'loading');
+  setUploadStatus('', '');
   startIngestionProgressAnimation();
 
   const activeProfile = PROFILES[state.currentProfile] || PROFILES.balanced;
@@ -1584,7 +1587,7 @@ async function processDocuments() {
   form.append('chunk_overlap', chunkOverlap.value);
   form.append('ollama_host', getOllamaEndpoint());
   form.append('redact_pii', 'true');
-  form.append('system_prompt', activeProfile.goal || '');
+  form.append('system_prompt', ($('modalSystemPrompt')?.value || '').trim() || activeProfile.goal || '');
 
   try {
     const res = await fetch(`${API_BASE}/api/upload`, { method: 'POST', body: form });
@@ -1658,7 +1661,7 @@ function showEmptyState() {
   readyBanner.style.display = 'none';
   activeDocBanner.style.display = 'none';
   typingIndicator.style.display = 'none';
-  inputBarWrapper.style.display = 'block';
+  inputBarWrapper.style.display = 'none';
   magicPromptsWrapper.style.display = 'none';
   chatInput.disabled = false;
   chatInput.placeholder = "Upload a document above to begin chatting...";
@@ -1749,7 +1752,7 @@ function updateTabUI() {
     emptyState.style.display = '';
     chatMessages.style.display = 'none';
     activeDocBanner.style.display = 'none';
-    inputBarWrapper.style.display = 'block';
+    inputBarWrapper.style.display = 'none';
     chatInput.disabled = false;
     btnSend.disabled = false;
     if (chatInput) {
@@ -2248,7 +2251,7 @@ async function sendMessage() {
       enable_guardrails: guardrailsToUse,
       sensitivity_level: sensitivityToUse,
       ollama_host: getOllamaEndpoint(),
-      system_prompt: activeProfile.goal || '',
+      system_prompt: ($('modalSystemPrompt')?.value || '').trim() || activeProfile.goal || '',
       custom_rules: rulesList
     };
 
@@ -2937,8 +2940,8 @@ function switchShareTab(tabName) {
   [tabCreate, tabActive, tabClientChats].forEach(t => {
     if (t) {
       t.classList.remove('active');
-      t.style.background = 'transparent';
-      t.style.color = 'var(--text-muted)';
+      t.style.background = '';
+      t.style.color = '';
     }
   });
 
@@ -2947,26 +2950,14 @@ function switchShareTab(tabName) {
   paneClientChats.style.display = 'none';
 
   if (tabName === 'create') {
-    if (tabCreate) { 
-      tabCreate.classList.add('active'); 
-      tabCreate.style.background = 'var(--accent)'; 
-      tabCreate.style.color = '#000'; 
-    }
+    if (tabCreate) tabCreate.classList.add('active');
     paneCreate.style.display = 'block';
   } else if (tabName === 'active') {
-    if (tabActive) { 
-      tabActive.classList.add('active'); 
-      tabActive.style.background = 'var(--accent)'; 
-      tabActive.style.color = '#000'; 
-    }
+    if (tabActive) tabActive.classList.add('active');
     paneActive.style.display = 'block';
     loadActiveShareLinks();
   } else if (tabName === 'clientChats') {
-    if (tabClientChats) { 
-      tabClientChats.classList.add('active'); 
-      tabClientChats.style.background = 'var(--accent)'; 
-      tabClientChats.style.color = '#000'; 
-    }
+    if (tabClientChats) tabClientChats.classList.add('active');
     paneClientChats.style.display = 'block';
     loadClientChats();
     if (window._clientChatsRefreshTimer) clearInterval(window._clientChatsRefreshTimer);

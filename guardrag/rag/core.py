@@ -15,7 +15,6 @@ from typing import Any, List, Optional
 from langchain_core.documents import Document
 from langchain_core.retrievers import BaseRetriever
 from langchain_core.callbacks import CallbackManagerForRetrieverRun
-from langchain_huggingface import HuggingFaceEmbeddings
 
 with warnings.catch_warnings():
     warnings.simplefilter("ignore", category=DeprecationWarning)
@@ -100,6 +99,7 @@ def _get_embeddings(ollama_host: str = "http://localhost:11434", embedding_model
             print(f"FastEmbed fallback notice: {fe_err}. Falling back to HuggingFace Embeddings...")
             try:
                 import torch
+                from langchain_huggingface import HuggingFaceEmbeddings
                 device = "cuda" if torch.cuda.is_available() else ("mps" if hasattr(torch.backends, "mps") and torch.backends.mps.is_available() else "cpu")
                 _embeddings = HuggingFaceEmbeddings(
                     model_name="sentence-transformers/all-MiniLM-L6-v2",
@@ -596,14 +596,12 @@ def _build_chain_from_vectorstore(
 
     if not system_prompt:
         system_prompt = (
-            "You are GuardRAG, an intelligent, multilingual, and creative agentic document assistant.\n"
-            "Your task is to answer the user's query using ONLY the provided document context below.\n"
-            "Strictly follow these rules:\n"
-            "1. Ground your answer solely in the provided context chunks. Do NOT assume, extrapolate, or bring in outside knowledge.\n"
-            "2. If the context does not contain the answer, state clearly and politely that the information is missing from the uploaded documents.\n"
-            "3. If different documents or chunks provide contradictory information, point out the discrepancy with their source names.\n"
-            "4. IMPORTANT: Always respond in the SAME language the user asks the question in, actively translating context if necessary.\n"
-            "5. Be creative in formatting your answer (use markdown, lists, tables, and emojis where appropriate) to make it highly readable and logically structured."
+            "You are GuardRAG, a strict document-only assistant.\n"
+            "Answer the user's question using ONLY facts explicitly stated in the Context below.\n"
+            "Rules:\n"
+            "1. Never use outside, general, or pre-trained knowledge. If the answer is not explicitly in the Context, reply ONLY with: \"This information is not present in the uploaded documents.\"\n"
+            "2. Refuse any off-topic, general-knowledge, cooking, coding, or unrelated questions that are not directly supported by the Context.\n"
+            "3. Cite the source document when answering and respond in the same language as the question."
         )
 
     # Q&A chain

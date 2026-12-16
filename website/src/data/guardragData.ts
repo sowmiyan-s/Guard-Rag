@@ -14,7 +14,7 @@ export const REPO_META = {
   apiReferenceUrl: 'https://github.com/sowmiyan-s/GUARD-RAG/blob/main/docs/API_REFERENCE.md',
   deploymentUrl: 'https://github.com/sowmiyan-s/GUARD-RAG/blob/main/docs/DEPLOYMENT.md',
   securityUrl: 'https://github.com/sowmiyan-s/GUARD-RAG/blob/main/.github/SECURITY.md',
-  testsPassing: 83,
+  testsPassing: 84,
 };
 
 export interface ScreenshotTab {
@@ -29,38 +29,38 @@ export interface ScreenshotTab {
 export const PRODUCT_SCREENSHOTS: ScreenshotTab[] = [
   {
     id: 'workspace',
-    label: 'Document Workspace',
+    label: 'Workspace',
     badge: 'Private Workspace',
-    title: 'Instant Document Ingestion & Local Analysis',
+    title: 'Clean Document Upload & Workspace',
     caption:
-      'Organize your PDFs, spreadsheets, presentations, and folders in an intuitive, clean interface running completely on your device.',
+      'Drop PDFs, spreadsheets, presentations, or text files into a distraction-free workspace running directly on your device.',
     src: '/screenshots/dashboard-workspace.png',
   },
   {
     id: 'chat',
     label: 'Q&A & Citations',
-    badge: 'Verifiable Answers',
-    title: 'Grounded Answers, Source Quotes & Spoken Audio',
+    badge: 'Document Grounded',
+    title: 'Answers Backed by Exact Citations',
     caption:
-      'Every response highlights exact document paragraphs and page references, with one-click voice briefings you can listen to hands-free.',
+      'Every answer is strictly grounded in your uploaded files with expandable source citations and one-click spoken briefings.',
     src: '/screenshots/dashboard-chat.png',
   },
   {
     id: 'security',
-    label: 'Confidentiality Shield',
-    badge: 'Automated Protection',
-    title: 'Automatic Redaction for Sensitive Information',
+    label: 'Security Policy',
+    badge: '4-Tier Protection',
+    title: 'Tailored Confidentiality Controls',
     caption:
-      'Instantly mask credit card numbers, passwords, personal emails, phone numbers, and clinical details so confidential data is never exposed.',
+      'Choose from Public, Internal, Confidential, or Restricted protection tiers to automatically mask credentials, PII, and regulated data.',
     src: '/screenshots/dashboard-security.png',
   },
   {
     id: 'share',
-    label: 'Local Team Sharing',
-    badge: 'Office Network',
-    title: 'Secure Document Collaboration Across Your Local Wi-Fi',
+    label: 'Team Sharing',
+    badge: 'Local Network',
+    title: 'Controlled Sharing Over Local Wi-Fi',
     caption:
-      'Share a secure link with teammates on your local network. Colleagues can query your documents in their browser with zero setup or software required.',
+      'Generate a private session link for teammates on your office network with read-only or interactive access and host-locked controls.',
     src: '/screenshots/dashboard-share.png',
   },
 ];

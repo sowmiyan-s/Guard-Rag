@@ -18,7 +18,7 @@
     rel="stylesheet"
   />
   <script src="static/marked.min.js"></script>
-  <link rel="stylesheet" href="static/style.css?v=1.6.0" />
+  <link rel="stylesheet" href="static/style.css?v=2.4.0" />
   <style>
     /* In-document fallback for floating tooltip to prevent layout distortion (e.g. from browser CSS cache) */
     .info-floating-tooltip {
@@ -154,13 +154,8 @@
         <details id="policyEditorDetails">
           <select id="policyLevelSelect" aria-label="Policy Level"><option value="Internal">Internal</option></select>
           <input id="policyDescInput" type="text" aria-label="Policy Description" />
-          <textarea id="policyInputPatterns" aria-label="Policy Input Patterns"></textarea>
           <textarea id="policyOutputPatterns" aria-label="Policy Output Patterns"></textarea>
           <button id="btnSavePolicy">Save</button>
-        </details>
-        <details id="auditLoggerDetails">
-          <div id="auditLoggerContent"></div>
-          <button id="btnRefreshAuditLogs">Refresh</button>
         </details>
       </div>
 
@@ -209,16 +204,23 @@
         </svg>
       </button>
 
-      <div class="header-text-wrap" style="display:flex; align-items:center; gap:0.55rem;">
-        <img src="static/logo.png" alt="GuardRAG Logo" style="width:26px; height:26px; border-radius:6px; object-fit:contain; flex-shrink:0;" />
-        <h1 class="header-title" style="margin:0; font-size:0.92rem; font-weight:700; letter-spacing:-0.01em;">GuardRAG</h1>
-        
+      <div class="header-text-wrap">
+        <div class="header-brand-lockup">
+          <img src="static/logo.png" alt="GuardRAG Logo" class="header-brand-logo" />
+          <h1 class="header-title">GuardRAG</h1>
+        </div>
 
         <!-- Confidentiality / Security Control Popover Trigger -->
-        <button id="btnSecurityMenu" type="button" class="header-sensitivity-pill" aria-label="Privacy and Security Controls" title="Open Security &amp; Privacy Controls" style="display:flex; align-items:center; gap:0.4rem; background:rgba(255,255,255,0.04); border:1px solid var(--border); border-radius:6px; padding:0.2rem 0.65rem; height:28px; cursor:pointer; color:var(--text-primary); font-size:0.72rem; font-weight:600;">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg>
+        <button id="btnSecurityMenu" type="button" class="header-sensitivity-pill" aria-label="Privacy and Security Controls" title="Open Security &amp; Privacy Controls">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg>
           <span id="topbarSensitivityLabel">Internal (Med)</span>
-          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.6;"><polyline points="6 9 12 15 18 9"/></svg>
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.55;"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+
+        <!-- Active Local Model Pill (opens Settings -> Model) -->
+        <button id="btnModelMenu" type="button" class="header-sensitivity-pill" onclick="switchSettingsTab('model'); syncSettingsModalFromState(); document.getElementById('settingsCenterModal').style.display='flex';" title="Switch Local LLM Model" aria-label="Active LLM Model">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.75;"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/></svg>
+          <span id="topbarModelLabel">Detecting...</span>
         </button>
 
         <!-- Redundant viewTabs hidden to keep header clean and professional -->
@@ -230,7 +232,7 @@
 
       <div class="header-right">
         <!-- Guest Settings button -->
-        <button class="hamburger" id="btnGuestSettings" style="display:none; padding: 6px; background: var(--bg-raised); border: 1px solid var(--border);" aria-label="Guest Session Settings" title="Guest Settings">
+        <button class="hamburger" id="btnGuestSettings" style="display:none;" aria-label="Guest Session Settings" title="Guest Settings">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px;" aria-hidden="true">
             <path d="M12 15a3 3 0 100-6 3 3 0 000 6z"/>
             <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/>
@@ -238,22 +240,22 @@
         </button>
 
         <!-- Ollama Status & Interactive Start/Stop Control Widget -->
-        <div class="ollama-header-widget" id="ollamaWidget" style="display:flex; align-items:center; background:var(--bg-raised); border:1px solid var(--border); border-radius:6px; padding:2px 8px; gap:6px; height:28px;">
-          <span class="status-dot" id="ollamaStatusDot" style="width:7px; height:7px; border-radius:50%; background:var(--danger); flex-shrink:0;"></span>
-          <span id="connectionBadge" style="font-size:0.72rem; font-weight:600; color:var(--text-secondary);">Ollama: Offline</span>
-          <button id="btnToggleOllama" class="btn btn-secondary" type="button" style="padding:0.12rem 0.5rem; font-size:0.68rem; font-weight:600; height:22px; min-height:unset; border-radius:4px; border-color:var(--accent); color:var(--accent); cursor:pointer;">
+        <div class="ollama-header-widget" id="ollamaWidget">
+          <span class="status-dot" id="ollamaStatusDot"></span>
+          <span id="connectionBadge" class="ollama-status-label">Ollama: Offline</span>
+          <button id="btnToggleOllama" class="btn-pill-action" type="button">
             Start
           </button>
         </div>
 
         <!-- Clear / Delete Current Chat Button -->
-        <button id="btnClearChatHeader" class="btn btn-secondary" type="button" title="Clear Current Chat" aria-label="Clear Current Chat" style="display:flex; align-items:center; gap:0.35rem; padding:0.2rem 0.55rem; height:28px; font-size:0.72rem; font-weight:600; border-radius:6px; border:1px solid var(--border); background:var(--bg-raised); color:var(--text-secondary); cursor:pointer;">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+        <button id="btnClearChatHeader" class="btn btn-secondary btn-header-action" type="button" title="Clear Current Chat" aria-label="Clear Current Chat">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
           <span>Clear chat</span>
         </button>
 
         <!-- Share Session / Local Devices Button -->
-        <button id="btnHeaderShare" class="btn btn-secondary" type="button" title="Share with Local Devices (LAN)" aria-label="Share with Local Devices" style="display:flex; align-items:center; gap:0.4rem; padding:0.2rem 0.65rem; height:28px; font-size:0.72rem; font-weight:600; border-radius:6px; border:1px solid var(--border); background:var(--bg-raised); color:var(--text-primary); cursor:pointer;">
+        <button id="btnHeaderShare" class="btn btn-secondary btn-header-action btn-header-share" type="button" title="Share with Local Devices (LAN)" aria-label="Share with Local Devices">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="18" cy="5" r="3"></circle>
             <circle cx="6" cy="12" r="3"></circle>
@@ -265,8 +267,8 @@
         </button>
 
         <!-- Settings Gear Button -->
-        <button id="btnHeaderSettings" class="sb-expand-btn" title="Settings Center" aria-label="Settings Center">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <button id="btnHeaderSettings" class="btn-icon-surface" title="Settings Center" aria-label="Settings Center">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
         </button>
       </div>
     </header>
@@ -288,91 +290,71 @@
         </div>
       </div>
 
-      <!-- Minimalist ChatGPT/Claude-Style Hero Canvas -->
-      <div id="emptyState" class="empty-state" style="margin-top: 1.2rem;">
-        <div class="hero-brand-wrap" style="display:flex; justify-content:center; margin-bottom:1.15rem;">
-          <img src="static/logo.png" alt="GuardRAG Logo" style="width:62px; height:62px; border-radius:14px; object-fit:contain; box-shadow:0 4px 18px rgba(0,0,0,0.35);" />
+      <!-- Minimalist SaaS Hero Canvas -->
+      <div id="emptyState" class="empty-state">
+        <div class="hero-brand-wrap">
+          <img src="static/logo.png" alt="GuardRAG" class="hero-logo-img" />
         </div>
-        <div class="empty-title" style="font-size:1.65rem; font-weight:700; color:var(--text-primary); margin-bottom:0.4rem; letter-spacing:-0.02em;">How can I help with your documents today?</div>
-        <div class="empty-sub" style="font-size:0.85rem; color:var(--text-muted); max-width:640px; line-height:1.5; margin-bottom:1.5rem;">
-          100% Offline AI Document Intelligence • Secured by Multi-Tier Safety Guardrails
-        </div>
+        <h2 class="empty-title">How can I help with your documents today?</h2>
 
         <!-- Default Full-Width Upload Panel -->
-        <div class="upload-section" id="uploadSection" style="width:100%; padding:0; background:none; border:none; max-width:960px;" aria-label="Document upload studio">
-          <div class="upload-unified-card" style="width:100%; padding:1rem 1.25rem;">
-            <div class="drop-zone" id="dropZone" role="button" tabindex="0" aria-label="Drop files here or click to browse" style="min-height:120px; padding:1.2rem 1rem;">
-              <div class="drop-icon" aria-hidden="true" style="margin-bottom:0.25rem;">
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="color:var(--accent)">
+        <div class="upload-section" id="uploadSection" aria-label="Document upload studio">
+          <div class="upload-unified-card spotlight-card">
+            <div class="drop-zone" id="dropZone" role="button" tabindex="0" aria-label="Drop files here or click to browse">
+              <div class="drop-icon-ring" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
                   <polyline points="14 2 14 8 20 8" />
                   <line x1="12" y1="18" x2="12" y2="12" />
                   <polyline points="9 15 12 12 15 15" />
                 </svg>
               </div>
-              <div class="drop-title" style="font-size:0.88rem;">
+              <div class="drop-title">
                 Drop documents here or <span class="drop-link" id="dropClick" role="button" tabindex="0">browse files</span>
               </div>
-              <div class="drop-sub" style="font-size:0.68rem; margin-top:0.25rem;">Supported formats: PDF · XLSX · PPTX · DOCX · HTML · TXT · MD · CSV · JSON</div>
+              <div class="drop-sub-clean">PDF · XLSX · PPTX · DOCX · HTML · TXT · MD · CSV · JSON</div>
               <input type="file" id="fileInput" multiple accept=".pdf,.xlsx,.xls,.pptx,.doc,.docx,.html,.htm,.md,.json,.csv,.log,.py,.txt" style="display:none;" aria-label="File input" />
             </div>
             
-            <div id="fileList" class="file-list" style="display:none; margin-top:0.65rem;" role="list"></div>
+            <div id="fileList" class="file-list" style="display:none; margin-top:0.75rem;" role="list"></div>
 
-            <div class="upload-actions" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.6rem; margin-top:0.75rem;">
-              <div style="display:flex; align-items:center; gap:0.5rem; flex:1; min-width:260px;">
-                <button id="btnProcess" class="btn btn-primary" disabled style="padding:0.38rem 0.95rem; font-size:0.75rem;">Process Documents</button>
-                <button id="btnReset" class="btn btn-ghost" style="display:none; padding:0.38rem 0.75rem; font-size:0.72rem;">Remove</button>
-                <div id="uploadStatus" class="upload-status" role="status" aria-live="polite" style="font-size:0.72rem; flex:1;"></div>
+            <div class="upload-actions">
+              <div class="upload-actions-left">
+                <button id="btnProcess" class="btn btn-primary btn-shiny" disabled>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                  <span>Process Documents</span>
+                </button>
+                <button id="btnReset" class="btn btn-ghost" style="display:none;">Remove</button>
+                <div id="uploadStatus" class="upload-status" role="status" aria-live="polite"></div>
               </div>
-              <div class="doc-studio-sec-cue" style="display:flex; align-items:center; gap:0.4rem; font-size:0.72rem; color:var(--text-muted);">
-                <span>Active Policy:</span>
-                <button type="button" id="btnDocStudioSecurity" class="btn-sec-pill" style="display:inline-flex; align-items:center; gap:0.35rem; padding:0.2rem 0.55rem; font-size:0.7rem; font-weight:700; background:rgba(16,185,129,0.08); border:1px solid rgba(16,185,129,0.25); color:var(--text-primary); border-radius:6px; cursor:pointer;">
-                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg>
+              <div class="doc-studio-sec-cue">
+                <span>Active Policy</span>
+                <button type="button" id="btnDocStudioSecurity" class="btn-sec-pill">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg>
                   <span id="docStudioSecurityLabel">Internal (Med)</span>
-                  <span style="font-size:0.65rem; color:var(--accent); font-weight:600; text-decoration:underline; margin-left:2px;">Change</span>
+                  <span class="sec-pill-change">Change</span>
                 </button>
               </div>
             </div>
 
-            <!-- Dynamic Ingestion Pipeline Progress Indicator -->
+            <!-- Clean Document Processing Progress -->
             <div id="ingestionProgressCard" class="ingestion-progress-container" style="display:none;">
               <div class="ingestion-progress-top">
                 <div class="ingestion-status-badge">
                   <div class="ingestion-spinner"></div>
-                  <span id="ingestionStageText">Extracting text &amp; chunking document structure...</span>
+                  <span id="ingestionStageText">Processing document...</span>
                 </div>
                 <span id="ingestionTimer" class="ingestion-timer">00:00</span>
               </div>
               <div class="ingestion-track">
-                <div id="ingestionFill" class="ingestion-fill" style="width: 20%;"></div>
+                <div id="ingestionFill" class="ingestion-fill" style="width: 15%;"></div>
               </div>
               <div class="ingestion-steps-row">
-                <span id="ingestionStepLabel">Stage 1 of 4: Content Parsing</span>
-                <span id="ingestionPercent">20%</span>
+                <span id="ingestionStepLabel">Indexing</span>
+                <span id="ingestionPercent">15%</span>
               </div>
             </div>
           </div>
-        </div>
-
-        <!-- Quick Action Starters (No emojis) -->
-        <div class="quick-starters-grid" id="quickStartersGrid" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap:0.65rem; width:100%; max-width:960px; margin-top:1rem;">
-          <button type="button" class="quick-starter-card" data-prompt="Summarize the core executive findings, key risks, and primary takeaways from this document.">
-            <div class="quick-starter-title">Executive Summary</div>
-            <div class="quick-starter-desc">Extract key findings, risk factors, and core takeaways</div>
-          </button>
-          <button type="button" class="quick-starter-card" data-prompt="List all actionable items, deliverables, assignees, and deadlines mentioned in the text.">
-            <div class="quick-starter-title">Action Items &amp; Deadlines</div>
-            <div class="quick-starter-desc">Extract deliverables, milestones, and deadlines</div>
-          </button>
-          <button type="button" class="quick-starter-card" data-prompt="Perform an objective compliance audit for regulatory risks, data protection, and contractual liabilities.">
-            <div class="quick-starter-title">Compliance &amp; Risk Audit</div>
-            <div class="quick-starter-desc">Analyze regulatory risks and contractual liabilities</div>
-          </button>
-          <button type="button" class="quick-starter-card" data-action="audio-overview">
-            <div class="quick-starter-title">Audio Overview Briefing</div>
-            <div class="quick-starter-desc">Listen to an offline spoken voice synthesis briefing</div>
-          </button>
         </div>
       </div>
 
@@ -417,28 +399,29 @@
     </div><!-- /main-content-scrollable -->
     </div>
 
-    <!-- INPUT BAR (Fixed at bottom of viewport) -->
-    <div class="input-bar-wrapper" id="inputBarWrapper">
+    <!-- INPUT BAR (Hidden until a document is processed or loaded) -->
+    <div class="input-bar-wrapper" id="inputBarWrapper" style="display:none;">
       <div id="magicPromptsWrapper" class="magic-prompts-wrapper" style="display:none;">
         <div id="magicPrompts" class="magic-prompts-list"></div>
       </div>
-      <div class="input-bar">
-        <!-- Attach Document Icon -->
-        <button id="btnAttachFile" type="button" class="btn-ghost" title="Attach Document" aria-label="Attach Document" style="padding:0.35rem 0.5rem; border:none; border-radius:8px; color:var(--accent); cursor:pointer; display:flex; align-items:center; justify-content:center;">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <div class="input-bar composer-shell">
+        <button id="btnAttachFile" type="button" class="composer-attach-btn" title="Attach Document" aria-label="Attach Document">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/>
           </svg>
         </button>
 
-        
         <textarea id="chatInput" class="chat-textarea" placeholder="Ask anything about your document..." rows="1" aria-label="Chat message input"></textarea>
-        
-        <button id="btnSend" class="send-btn" aria-label="Send message">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <line x1="22" y1="2" x2="11" y2="13" />
-            <polygon points="22 2 15 22 11 13 2 9 22 2" />
-          </svg>
-        </button>
+
+        <div class="composer-right-actions">
+          <span class="composer-kbd-hint" aria-hidden="true"><kbd>Enter</kbd> to send</span>
+          <button id="btnSend" class="send-btn" aria-label="Send message">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="22" y1="2" x2="11" y2="13" />
+              <polygon points="22 2 15 22 11 13 2 9 22 2" />
+            </svg>
+          </button>
+        </div>
       </div>
       <div class="input-hint" style="display:none;">
         <span id="sensitivityHint" aria-live="polite"></span>
@@ -669,137 +652,95 @@
   <!-- Floating Help Tooltip Dialog -->
   <div id="infoFloatingTooltip" class="info-floating-tooltip" style="display: none; position: fixed !important; z-index: 10000 !important; pointer-events: none !important; box-sizing: border-box !important;" aria-hidden="true"></div>
 
-  <!-- Share & Host Access Control Modal -->
+  <!-- Share & Host Access Control Modal (Clean SaaS Theme) -->
   <div id="shareModal" class="modal-overlay" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="shareModalTitle">
-    <div class="modal-box" style="max-width: 560px; width: 94%; padding: 0; overflow: hidden;">
-      
-      <!-- Modal Header -->
-      <div style="display: flex; justify-content: space-between; align-items: flex-start; padding: 1.15rem 1.35rem 0.85rem 1.35rem; border-bottom: 1px solid var(--border);">
-        <div style="display: flex; align-items: center; gap: 0.65rem;">
-          <div style="width: 32px; height: 32px; border-radius: 7px; background: rgba(0, 185, 30, 0.1); border: 1px solid rgba(0, 185, 30, 0.22); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="18" cy="5" r="3"></circle>
-              <circle cx="6" cy="12" r="3"></circle>
-              <circle cx="18" cy="19" r="3"></circle>
-              <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
-              <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
-            </svg>
-          </div>
-          <div>
-            <h3 id="shareModalTitle" style="margin: 0; font-size: 0.95rem; font-weight: 700; color: var(--text-primary); letter-spacing: -0.01em;">
-              Host Sharing &amp; Client Access Control
-            </h3>
-            <p style="font-size: 0.72rem; color: var(--text-muted); margin: 2px 0 0 0;">
-              Share document intelligence locally across LAN devices under custom privacy policies.
-            </p>
-          </div>
-        </div>
-        <button class="modal-close" id="btnShareClose" aria-label="Close" style="background: transparent; border: none; cursor: pointer; color: var(--text-muted); padding: 4px; border-radius: 4px;">
+    <div class="modal-box share-modal-box">
+      <div class="modal-header settings-modal-header">
+        <span class="modal-title" id="shareModalTitle">Share Session</span>
+        <button class="modal-close" id="btnShareClose" aria-label="Close">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
       </div>
 
-      <!-- Share Navigation Tabs -->
-      <div style="display: flex; gap: 0.35rem; background: rgba(255, 255, 255, 0.03); padding: 3px; border-radius: 7px; border: 1px solid var(--border); margin: 0.9rem 1.35rem 0.5rem 1.35rem;">
-        <button id="shareTabCreate" class="share-tab-btn active" style="flex: 1; padding: 0.4rem 0.75rem; font-size: 0.75rem; font-weight: 600; border: none; border-radius: 5px; background: var(--accent); color: #000; cursor: pointer; transition: all 0.15s ease;">
-          Create Share Link
-        </button>
-        <button id="shareTabActive" class="share-tab-btn" style="flex: 1; padding: 0.4rem 0.75rem; font-size: 0.75rem; font-weight: 600; border: none; border-radius: 5px; background: transparent; color: var(--text-muted); cursor: pointer; transition: all 0.15s ease;">
-          Active Links (<span id="activeLinksCount">0</span>)
-        </button>
-        <button id="shareTabClientChats" class="share-tab-btn" style="flex: 1; padding: 0.4rem 0.75rem; font-size: 0.75rem; font-weight: 600; border: none; border-radius: 5px; background: transparent; color: var(--text-muted); cursor: pointer; transition: all 0.15s ease;">
-          Guest Chats (<span id="clientChatsCount">0</span>)
-        </button>
+      <div class="share-tabs-wrap">
+        <div class="share-tabs-bar">
+          <button id="shareTabCreate" class="share-tab-btn active" type="button">Create Link</button>
+          <button id="shareTabActive" class="share-tab-btn" type="button">Active Links (<span id="activeLinksCount">0</span>)</button>
+          <button id="shareTabClientChats" class="share-tab-btn" type="button">Guest Chats (<span id="clientChatsCount">0</span>)</button>
+        </div>
       </div>
 
-      <div style="padding: 0.85rem 1.35rem 1.25rem 1.35rem; max-height: 70vh; overflow-y: auto;">
+      <div class="share-modal-body">
         <!-- Tab 1: Create Share Link -->
         <div id="sharePaneCreate" class="share-pane">
-          <div style="display: flex; flex-direction: column; gap: 0.95rem;">
-            <div>
-              <label class="form-label" for="shareLinkNameInput" style="font-size: 0.73rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 0.35rem; display: block;">Link Label / Purpose</label>
-              <input type="text" id="shareLinkNameInput" class="form-control" placeholder="e.g. Sales Team Review, Audit Link" value="Public Guest Access" style="font-size: 0.8rem; height: 35px; border-radius: 6px; padding: 0 0.75rem;">
+          <div class="setting-row">
+            <label class="setting-label" for="shareLinkNameInput">Link Label</label>
+            <input type="text" id="shareLinkNameInput" class="form-control setting-control" placeholder="e.g. Team Review" value="Public Guest Access" />
+          </div>
+
+          <div class="setting-row">
+            <label class="setting-label" for="shareChatAccessSelect">Chat Access</label>
+            <select id="shareChatAccessSelect" class="form-control setting-control">
+              <option value="interactive" selected>Interactive (Allow Chat)</option>
+              <option value="readonly">Read-Only (View Only)</option>
+            </select>
+          </div>
+
+          <div class="setting-row">
+            <label class="setting-label" for="shareHistorySelect">History</label>
+            <select id="shareHistorySelect" class="form-control setting-control">
+              <option value="yes" selected>Show Past History</option>
+              <option value="no">Start Fresh</option>
+            </select>
+          </div>
+
+          <div class="setting-row">
+            <label class="setting-label" for="shareSyncSelect">Sync Mode</label>
+            <select id="shareSyncSelect" class="form-control setting-control">
+              <option value="sync" selected>Live Sync with Host</option>
+              <option value="isolated">Isolated Guest Thread</option>
+            </select>
+          </div>
+
+          <div class="setting-row">
+            <label class="setting-label" for="shareSensitivitySelect">Privacy Policy</label>
+            <select id="shareSensitivitySelect" class="form-control setting-control">
+              <option value="Public">Public</option>
+              <option value="Internal" selected>Internal (Credentials)</option>
+              <option value="Confidential">Confidential (Full PII)</option>
+              <option value="Restricted">Restricted (Strict)</option>
+            </select>
+          </div>
+
+          <!-- Share Result Section -->
+          <div id="shareLinkResult" class="share-result-box" style="display: none;">
+            <div class="share-result-title">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              <span>LAN Share Link Ready</span>
             </div>
-
-            <!-- Permission Grid -->
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; background: rgba(255, 255, 255, 0.02); padding: 0.85rem 0.95rem; border-radius: 8px; border: 1px solid var(--border);">
-              <div>
-                <label class="form-label" for="shareChatAccessSelect" style="font-size: 0.72rem; font-weight: 600; color: var(--text-secondary); display: block; margin-bottom: 0.3rem;">Chat Permission</label>
-                <select id="shareChatAccessSelect" class="form-control" style="font-size: 0.76rem; height: 34px; border-radius: 6px; padding: 0 0.65rem;">
-                  <option value="interactive" selected>Interactive (Allow Chatting)</option>
-                  <option value="readonly">Read-Only (View Only)</option>
-                </select>
-              </div>
-
-              <div>
-                <label class="form-label" for="shareHistorySelect" style="font-size: 0.72rem; font-weight: 600; color: var(--text-secondary); display: block; margin-bottom: 0.3rem;">Historical Context</label>
-                <select id="shareHistorySelect" class="form-control" style="font-size: 0.76rem; height: 34px; border-radius: 6px; padding: 0 0.65rem;">
-                  <option value="yes" selected>Show Past History</option>
-                  <option value="no">Start Fresh (Clean Slate)</option>
-                </select>
-              </div>
-
-              <div>
-                <label class="form-label" for="shareSyncSelect" style="font-size: 0.72rem; font-weight: 600; color: var(--text-secondary); display: block; margin-bottom: 0.3rem;">Session Sync Mode</label>
-                <select id="shareSyncSelect" class="form-control" style="font-size: 0.76rem; height: 34px; border-radius: 6px; padding: 0 0.65rem;">
-                  <option value="sync" selected>Live Sync with Host Thread</option>
-                  <option value="isolated">Isolated Dedicated Guest Thread</option>
-                </select>
-              </div>
-
-              <div>
-                <label class="form-label" for="shareSensitivitySelect" style="font-size: 0.72rem; font-weight: 600; color: var(--text-secondary); display: block; margin-bottom: 0.3rem;">Privacy &amp; Guardrails Policy</label>
-                <select id="shareSensitivitySelect" class="form-control" style="font-size: 0.76rem; height: 34px; border-radius: 6px; padding: 0 0.65rem;">
-                  <option value="Public">Public (Low - General Q&amp;A)</option>
-                  <option value="Internal" selected>Internal (Med - PII &amp; Credential Filter)</option>
-                  <option value="Confidential">Confidential (High - Strict Redaction)</option>
-                  <option value="Restricted">Restricted (Max - Strict Compliance)</option>
-                </select>
-              </div>
+            <div style="display: flex; gap: 0.5rem;">
+              <input type="text" id="shareUrlInput" class="form-control" readonly aria-label="Network share URL" style="flex: 1; font-size: 0.76rem; height: 34px;" />
+              <button id="btnCopyShareUrl" class="btn btn-secondary" type="button" style="height: 34px; white-space: nowrap;">Copy Link</button>
             </div>
-
-            <!-- Share Result Section -->
-            <div id="shareLinkResult" style="display: none; background: rgba(0, 185, 30, 0.05); padding: 0.85rem 1rem; border-radius: 8px; border: 1px solid rgba(0, 185, 30, 0.25); margin-top: 0.25rem;">
-              <div style="font-size: 0.76rem; font-weight: 700; color: var(--accent); margin-bottom: 0.45rem; display: flex; align-items: center; gap: 0.4rem;">
-                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                Share Link Ready for Local Network
-              </div>
-
-              <div>
-                <div style="font-size: 0.7rem; color: var(--text-muted); margin-bottom: 0.35rem;">LAN / Wi-Fi Access URL</div>
-                <div style="display: flex; gap: 0.5rem;">
-                  <input type="text" id="shareUrlInput" class="form-control" readonly aria-label="Network share URL" style="flex: 1; font-size: 0.78rem; height: 34px; border-radius: 6px; padding: 0 0.65rem;">
-                  <button id="btnCopyShareUrl" class="btn btn-primary" style="white-space: nowrap; font-size: 0.75rem; font-weight: 600; height: 34px; padding: 0 0.85rem;">Copy Link</button>
-                </div>
-              </div>
-            </div>
+            <div style="font-size: 0.68rem; color: var(--text-muted); margin-top: 0.45rem;">If other devices cannot connect, allow port 8000 in your host firewall.</div>
           </div>
         </div>
 
         <!-- Tab 2: Active Links Manager -->
         <div id="sharePaneActive" class="share-pane" style="display: none;">
-          <div id="activeLinksList" style="display: flex; flex-direction: column; gap: 0.6rem; max-height: 320px; overflow-y: auto;">
-            <!-- Dynamically populated -->
-          </div>
+          <div id="activeLinksList" style="display: flex; flex-direction: column; gap: 0.5rem; max-height: 300px; overflow-y: auto;"></div>
         </div>
 
         <!-- Tab 3: Client Guest Chats -->
         <div id="sharePaneClientChats" class="share-pane" style="display: none;">
-          <div id="clientChatsList" style="display: flex; flex-direction: column; gap: 0.6rem; max-height: 320px; overflow-y: auto;">
-            <!-- Dynamically populated -->
-          </div>
+          <div id="clientChatsList" style="display: flex; flex-direction: column; gap: 0.5rem; max-height: 300px; overflow-y: auto;"></div>
         </div>
       </div>
 
-      <!-- Modal Footer Action Bar -->
-      <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.85rem 1.35rem; border-top: 1px solid var(--border); background: rgba(0, 0, 0, 0.2);">
-        <button id="btnShareCancel" class="btn btn-ghost" style="padding: 0.4rem 0.9rem; font-size: 0.78rem; min-height: unset;">Close</button>
-        <button id="btnShareGenerate" class="btn btn-primary" style="padding: 0.45rem 1.15rem; font-size: 0.78rem; font-weight: 600; min-height: unset; display: flex; align-items: center; gap: 0.4rem;">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-          Generate Share Link
-        </button>
+      <div class="modal-footer-bar">
+        <button id="btnShareCancel" class="btn btn-ghost" type="button">Close</button>
+        <button id="btnShareGenerate" class="btn btn-primary" type="button">Generate Link</button>
       </div>
-
     </div>
   </div>
 
@@ -862,412 +803,256 @@
   </div>
 
   <!-- ══════════════════════════════════════════════════════════════════
-       SECURITY & PRIVACY CONTROL MODAL
+       SECURITY & PRIVACY CONTROL MODAL (Clean 4-Tier Effective Policies)
   ══════════════════════════════════════════════════════════════════ -->
   <div id="securityControlModal" class="modal-overlay" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="secModalTitle">
-    <div class="modal-box sec-control-modal-box" style="max-width:560px; width:94%;">
-      
-      <!-- Modal Header -->
-      <div class="modal-header" style="border-bottom: 1px solid var(--border); padding-bottom: 0.75rem;">
-        <div style="display:flex; align-items:center; gap:0.6rem;">
-          <div style="width:28px; height:28px; border-radius:6px; background:var(--accent-dim); display:flex; align-items:center; justify-content:center;">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg>
-          </div>
-          <div>
-            <div class="modal-title" id="secModalTitle" style="font-size:0.95rem; font-weight:700; line-height:1.2;">Security &amp; Privacy Controls</div>
-            <div style="font-size:0.7rem; color:var(--text-muted); margin-top:2px;">Select reasoning persona and sensitivity protection policy</div>
-          </div>
-        </div>
+    <div class="modal-box sec-control-modal-box">
+      <div class="modal-header settings-modal-header">
+        <span class="modal-title" id="secModalTitle">Security Policy</span>
         <button class="modal-close" id="secModalClose" aria-label="Close security controls"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
       </div>
 
-      <!-- Mode Switcher Tabs (Basic vs Advanced) -->
-      <div class="sec-modal-tab-bar" style="display:flex; background:rgba(255,255,255,0.04); padding:3px; border-radius:8px; border:1px solid rgba(255,255,255,0.08); margin: 0.85rem 1.2rem 0.2rem 1.2rem;">
-        <button type="button" id="tabSecBasic" class="sec-mode-tab-btn active">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg>
-          Quick Presets (Simple)
-        </button>
-        <button type="button" id="tabSecAdvanced" class="sec-mode-tab-btn">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-          Advanced Policy Controls
-        </button>
-      </div>
+      <div class="sec-modal-body">
+        <div class="sec-section-label">Protection Level</div>
+        <div class="sec-level-stack">
+          <button type="button" class="sec-level-card" data-level="Public">
+            <div class="sec-level-card-top">
+              <div class="sec-level-icon">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+              </div>
+              <span class="sec-level-check" aria-hidden="true"></span>
+            </div>
+            <div class="sec-level-title">Public</div>
+            <div class="sec-level-desc">Jailbreak &amp; prompt-injection defense. No data masking.</div>
+          </button>
 
-      <div class="modal-body" style="padding:1rem 1.2rem; display:flex; flex-direction:column; gap:1.1rem; max-height:75vh; overflow-y:auto;">
-        <!-- Live Safety Shield Status Dashboard -->
-        <div class="safety-dashboard" id="safetyDashboard" style="background:rgba(0,0,0,0.3); border:1px solid var(--border); border-radius:10px; padding:0.85rem 1rem;">
-          <div class="shield-container" style="display:flex; align-items:center; justify-content:space-between; gap:0.8rem;">
-            <div style="display:flex; align-items:center; gap:0.75rem;">
-              <div class="shield-icon-wrapper" id="shieldIconWrapper">
-                <svg class="shield-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/>
-                </svg>
+          <button type="button" class="sec-level-card active" data-level="Internal">
+            <div class="sec-level-card-top">
+              <div class="sec-level-icon">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>
               </div>
-              <div class="shield-info">
-                <div class="shield-status" id="shieldStatusText" style="font-size:0.82rem; font-weight:700; letter-spacing:0.04em;">PROTECTED MODE ACTIVE</div>
-                <div class="shield-substatus" id="shieldSubstatusText" style="font-size:0.72rem; color:var(--text-muted);">API keys &amp; credentials locked locally.</div>
+              <span class="sec-level-check" aria-hidden="true"></span>
+            </div>
+            <div class="sec-level-title">Internal</div>
+            <div class="sec-level-desc">Blocks API keys, passwords, and secrets; names stay readable.</div>
+          </button>
+
+          <button type="button" class="sec-level-card" data-level="Confidential">
+            <div class="sec-level-card-top">
+              <div class="sec-level-icon">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
               </div>
+              <span class="sec-level-check" aria-hidden="true"></span>
             </div>
-            <!-- Stoplight visual indicator -->
-            <div class="stoplight-indicator" style="display:flex; gap:6px; flex-shrink:0;">
-              <div class="stoplight-light red" id="lightRed" title="Restricted / Strict Guardrails Active"></div>
-              <div class="stoplight-light orange active" id="lightOrange" title="Confidential / API Key Guardrails Active"></div>
-              <div class="stoplight-light green" id="lightGreen" title="Public / Jailbreak Protection Only"></div>
+            <div class="sec-level-title">Confidential</div>
+            <div class="sec-level-desc">Full PII redaction: names, emails, phones, SSNs, cards.</div>
+          </button>
+
+          <button type="button" class="sec-level-card" data-level="Restricted">
+            <div class="sec-level-card-top">
+              <div class="sec-level-icon">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              </div>
+              <span class="sec-level-check" aria-hidden="true"></span>
             </div>
-          </div>
+            <div class="sec-level-title">Restricted</div>
+            <div class="sec-level-desc">Strict compliance lockdown for medical, legal &amp; finance.</div>
+          </button>
         </div>
 
-        <!-- ═══ VIEW 1: BASIC USER PRESETS (Clean & Straightforward) ═══ -->
-        <div id="secViewBasic" class="sec-basic-grid">
-          
-          <!-- Balanced / Standard -->
-          <button type="button" class="sec-basic-card active" data-preset="balanced">
-            <div class="sec-basic-icon-box">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>
-            </div>
-            <div class="sec-basic-content">
-              <div class="sec-basic-header">
-                <span class="sec-basic-title">Standard Workplace</span>
-                <span class="sec-basic-badge recommended">RECOMMENDED</span>
-              </div>
-              <div class="sec-basic-desc">Blocks API keys, passwords, credentials, and company secrets. Natural person names and reading flow remain intact.</div>
-              <div class="sec-basic-tags">
-                <span class="sec-basic-tag">Credentials Locked</span>
-                <span class="sec-basic-tag">Business Secrets</span>
-                <span class="sec-basic-tag">100% Offline Airgap</span>
-              </div>
-            </div>
-          </button>
-
-          <!-- Strict / High Compliance -->
-          <button type="button" class="sec-basic-card" data-preset="strict">
-            <div class="sec-basic-icon-box">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-            </div>
-            <div class="sec-basic-content">
-              <div class="sec-basic-header">
-                <span class="sec-basic-title">Maximum Privacy &amp; Compliance</span>
-                <span class="sec-basic-badge strict">STRICT PII LOCK</span>
-              </div>
-              <div class="sec-basic-desc">Complete PII redaction: masks personal names, phone numbers, emails, credit cards (Luhn validated), and SSNs. For HIPAA, banking &amp; legal files.</div>
-              <div class="sec-basic-tags">
-                <span class="sec-basic-tag">Full PII Redaction</span>
-                <span class="sec-basic-tag">Luhn Card Defense</span>
-                <span class="sec-basic-tag">HIPAA / Financial</span>
-              </div>
-            </div>
-          </button>
-
-          <!-- Fast / Open -->
-          <button type="button" class="sec-basic-card" data-preset="fast">
-            <div class="sec-basic-icon-box">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-            </div>
-            <div class="sec-basic-content">
-              <div class="sec-basic-header">
-                <span class="sec-basic-title">Open Research &amp; Public Code</span>
-                <span class="sec-basic-badge fast">UNRESTRICTED</span>
-              </div>
-              <div class="sec-basic-desc">Zero PII masking. Fastest chunking and vector indexing with basic prompt injection protection. Best for textbooks, whitepapers, and code.</div>
-              <div class="sec-basic-tags">
-                <span class="sec-basic-tag">Rapid Summaries</span>
-                <span class="sec-basic-tag">Zero Masking</span>
-                <span class="sec-basic-tag">Adversarial Defense</span>
-              </div>
-            </div>
-          </button>
-
-        </div>
-
-        <!-- ═══ VIEW 2: ADVANCED CONTROLS (For Administrators & Power Users) ═══ -->
-        <div id="secViewAdvanced" style="display:none; flex-direction:column; gap:1.1rem;">
-          
-          <!-- Sensitivity Levels Grid -->
-          <div>
-            <div style="font-size:0.72rem; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.06em; margin-bottom:0.5rem; display:flex; justify-content:space-between; align-items:center;">
-              <span>Sensitivity Policy Tier</span>
-              <span id="modalActivePolicyPill" style="font-size:0.65rem; color:var(--accent); font-weight:600; text-transform:none;">Internal Policy</span>
-            </div>
-            <div class="sec-level-grid" style="display:grid; grid-template-columns:1fr 1fr; gap:0.55rem;">
-              
-              <button type="button" class="sec-level-card" data-level="Public">
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:3px;">
-                  <span class="sec-level-title" style="font-weight:700; font-size:0.8rem; color:var(--text-primary);">Public (Low)</span>
-                  <span class="sec-level-badge" style="font-size:0.62rem; padding:1px 5px; border-radius:4px; background:rgba(255,255,255,0.06); color:var(--text-muted);">0% MASK</span>
-                </div>
-                <div class="sec-level-desc" style="font-size:0.7rem; color:var(--text-muted); line-height:1.35;">No data restrictions. Basic jailbreak defense only.</div>
-              </button>
-
-              <button type="button" class="sec-level-card active" data-level="Internal">
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:3px;">
-                  <span class="sec-level-title" style="font-weight:700; font-size:0.8rem; color:var(--text-primary);">Internal (Med)</span>
-                  <span class="sec-level-badge" style="font-size:0.62rem; padding:1px 5px; border-radius:4px; background:rgba(234,179,8,0.15); color:#eab308;">KEY LOCK</span>
-                </div>
-                <div class="sec-level-desc" style="font-size:0.7rem; color:var(--text-muted); line-height:1.35;">Blocks API keys, passwords &amp; business secrets.</div>
-              </button>
-
-              <button type="button" class="sec-level-card" data-level="Confidential">
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:3px;">
-                  <span class="sec-level-title" style="font-weight:700; font-size:0.8rem; color:var(--text-primary);">Confidential (High)</span>
-                  <span class="sec-level-badge" style="font-size:0.62rem; padding:1px 5px; border-radius:4px; background:rgba(249,115,22,0.15); color:#f97316;">PII MASK</span>
-                </div>
-                <div class="sec-level-desc" style="font-size:0.7rem; color:var(--text-muted); line-height:1.35;">Full PII masking (names, emails, SSN, cards).</div>
-              </button>
-
-              <button type="button" class="sec-level-card" data-level="Restricted">
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:3px;">
-                  <span class="sec-level-title" style="font-weight:700; font-size:0.8rem; color:var(--text-primary);">Restricted (Strict)</span>
-                  <span class="sec-level-badge" style="font-size:0.62rem; padding:1px 5px; border-radius:4px; background:rgba(239,68,68,0.15); color:#ef4444;">FULL LOCK</span>
-                </div>
-                <div class="sec-level-desc" style="font-size:0.7rem; color:var(--text-muted); line-height:1.35;">Maximum lock: HIPAA, medical &amp; financial compliance.</div>
-              </button>
-            </div>
+        <div class="sec-profiles-section">
+          <div class="sec-profiles-head">
+            <span class="sec-section-label" style="margin:0;">Custom Profiles</span>
+            <button id="btnSaveCustomProfile" class="btn btn-secondary" type="button" style="height:26px; padding:0 0.6rem; font-size:0.7rem;">
+              + New Profile
+            </button>
           </div>
-
-          <!-- Active Protection Layers Info -->
-          <div style="background:rgba(255,255,255,0.02); border:1px solid var(--border); border-radius:8px; padding:0.75rem 0.9rem;">
-            <div style="font-size:0.7rem; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.05em; margin-bottom:0.45rem;">Active Guardrail Enforcement</div>
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.4rem; font-size:0.7rem; color:var(--text-secondary);">
-              <div style="display:flex; align-items:center; gap:0.35rem;"><span style="color:var(--accent);">✓</span> API Keys &amp; Passwords</div>
-              <div style="display:flex; align-items:center; gap:0.35rem;"><span style="color:var(--accent);">✓</span> Prompt Injection Defense</div>
-              <div style="display:flex; align-items:center; gap:0.35rem;"><span style="color:var(--accent);">✓</span> Luhn Checksum Card Verification</div>
-              <div style="display:flex; align-items:center; gap:0.35rem;"><span style="color:var(--accent);">✓</span> Offline Vector Isolation</div>
-            </div>
-          </div>
-
-          <!-- Presets Profiles & Custom Profile -->
-          <div>
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
-              <span style="font-size:0.72rem; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.06em;">Configured Profiles</span>
-              <button id="btnSaveCustomProfile" class="btn btn-ghost" type="button" style="font-size:0.7rem; padding:0.25rem 0.65rem; height:auto; min-height:unset; display:flex; align-items:center; gap:0.3rem; border:1px solid var(--border-light); border-radius:6px;">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-                + Custom Profile
-              </button>
-            </div>
-            <div class="profile-options" id="profileOptionsContainer" style="display:flex; flex-direction:column; gap:0.45rem;">
-              <!-- Dynamically populated profiles -->
-            </div>
-          </div>
-
+          <div class="profile-options" id="profileOptionsContainer"></div>
         </div>
       </div>
 
-      <!-- Modal Footer with Cancel & Save Buttons -->
-      <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--border); padding:0.85rem 1.2rem; background:rgba(0,0,0,0.15);">
-        <button type="button" id="btnSecModalCancel" class="btn btn-ghost" style="padding:0.45rem 1rem; font-size:0.78rem; min-height:unset;">Cancel</button>
-        <div style="display:flex; gap:0.5rem;">
-          <button type="button" id="btnSecModalSave" class="btn btn-primary" style="padding:0.45rem 1.25rem; font-size:0.78rem; min-height:unset; display:flex; align-items:center; gap:0.4rem; font-weight:600;">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-            Save &amp; Apply Changes
-          </button>
-        </div>
+      <div class="modal-footer-bar">
+        <button type="button" id="btnSecModalCancel" class="btn btn-ghost">Cancel</button>
+        <button type="button" id="btnSecModalSave" class="btn btn-primary">Apply Policy</button>
       </div>
-
     </div>
   </div>
 
-  <!-- Enterprise Settings Center Modal -->
+  <!-- Settings Modal (Clean Linear / ChatGPT Style) -->
   <div id="settingsCenterModal" class="modal-overlay" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="settingsCenterTitle">
-    <div class="modal-box" style="max-width: 680px; width: 92%;">
-      <div class="modal-header" style="border-bottom: 1px solid var(--border); padding-bottom: 0.75rem;">
-        <div style="display:flex; align-items:center; gap:0.5rem;">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--accent);"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-          <span class="modal-title" id="settingsCenterTitle" style="font-size:1rem; font-weight:700;">Enterprise Control Center</span>
-        </div>
+    <div class="modal-box settings-modal-box">
+      <div class="modal-header settings-modal-header">
+        <span class="modal-title" id="settingsCenterTitle">Settings</span>
         <button class="modal-close" id="btnSettingsCenterClose" aria-label="Close"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
       </div>
 
-      <div class="modal-body" style="padding-top:0.85rem;">
-        <!-- Modal Tab Navigation -->
-        <div style="display:flex; gap:0.35rem; border-bottom:1px solid var(--border); margin-bottom:1rem; padding-bottom:0.4rem; overflow-x:auto;">
-          <button class="tab-btn active" id="tabSettingsModel" onclick="switchSettingsTab('model')" type="button">Compute &amp; LLM</button>
-          <button class="tab-btn" id="tabSettingsEmbedding" onclick="switchSettingsTab('embedding')" type="button">Embedding &amp; Vectors</button>
-          <button class="tab-btn" id="tabSettingsSafety" onclick="switchSettingsTab('safety')" type="button">Safety &amp; Guardrails</button>
-          <button class="tab-btn" id="tabSettingsDoc" onclick="switchSettingsTab('doc')" type="button">Document Studio</button>
-          <button class="tab-btn" id="tabSettingsAudit" onclick="switchSettingsTab('audit')" type="button">Audit &amp; Logs</button>
-          <button class="tab-btn" id="tabSettingsNetwork" onclick="switchSettingsTab('network')" type="button">Network &amp; Sharing</button>
-        </div>
+      <div class="settings-shell">
+        <!-- Left Vertical Category Rail -->
+        <nav class="settings-nav" aria-label="Settings sections">
+          <button class="settings-nav-btn active" id="tabSettingsModel" onclick="switchSettingsTab('model')" type="button">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg>
+            <span>Model</span>
+          </button>
+          <button class="settings-nav-btn" id="tabSettingsEmbedding" onclick="switchSettingsTab('embedding')" type="button">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+            <span>Vectors</span>
+          </button>
+          <button class="settings-nav-btn" id="tabSettingsSafety" onclick="switchSettingsTab('safety')" type="button">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg>
+            <span>Guardrails</span>
+          </button>
+          <button class="settings-nav-btn" id="tabSettingsDoc" onclick="switchSettingsTab('doc')" type="button">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            <span>Documents</span>
+          </button>
+          <button class="settings-nav-btn" id="tabSettingsAudit" onclick="switchSettingsTab('audit')" type="button">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+            <span>Audit Logs</span>
+          </button>
+          <button class="settings-nav-btn" id="tabSettingsNetwork" onclick="switchSettingsTab('network')" type="button">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            <span>Network</span>
+          </button>
+        </nav>
 
-        <!-- Tab 1: Compute & Model -->
-        <div id="secSettingsModel" class="settings-tab-pane">
-          <div style="display:flex; flex-direction:column; gap:0.85rem;">
-            <div>
-              <label class="form-label sb-text" for="modalModelSelect">Active Local LLM Model</label>
-              <select id="modalModelSelect" class="form-control sb-text" onchange="document.getElementById('modelSelect').value=this.value; const topLbl=document.getElementById('topbarModelLabel'); if(topLbl) topLbl.textContent=this.value; if(window.appConfig) window.appConfig.model=this.value;">
+        <!-- Right Content Area -->
+        <div class="settings-content">
+          <!-- Tab 1: Model -->
+          <div id="secSettingsModel" class="settings-tab-pane">
+            <div class="setting-row">
+              <label class="setting-label" for="modalModelSelect">Local LLM Model</label>
+              <select id="modalModelSelect" class="form-control setting-control" onchange="document.getElementById('modelSelect').value=this.value; const topLbl=document.getElementById('topbarModelLabel'); if(topLbl) topLbl.textContent=this.value; if(window.appConfig) window.appConfig.model=this.value;">
                 <option value="" disabled selected>No models loaded</option>
               </select>
             </div>
 
-            <div>
-              <label class="form-label sb-text" for="modalOllamaEndpoint">Ollama API Host Endpoint</label>
-              <input id="modalOllamaEndpoint" type="url" class="form-control sb-text" placeholder="http://localhost:11434" value="http://localhost:11434" onchange="document.getElementById('ollamaEndpoint').value=this.value;" />
+            <div class="setting-row">
+              <label class="setting-label" for="modalOllamaEndpoint">Ollama Endpoint</label>
+              <input id="modalOllamaEndpoint" type="url" class="form-control setting-control" placeholder="http://localhost:11434" value="http://localhost:11434" onchange="document.getElementById('ollamaEndpoint').value=this.value;" />
             </div>
 
-            <div>
-              <label class="form-label sb-text" for="modalCreativity">Inference Temperature (Creativity)</label>
-              <select id="modalCreativity" class="form-control sb-text" onchange="document.getElementById('creativityLevel').value=this.value;">
-                <option value="0.0" selected>0.0 — Factual &amp; Precise (Strict RAG)</option>
-                <option value="0.4">0.4 — Balanced Analysis</option>
-                <option value="0.8">0.8 — Creative Summarization</option>
+            <div class="setting-row">
+              <label class="setting-label" for="modalCreativity">Temperature</label>
+              <select id="modalCreativity" class="form-control setting-control" onchange="document.getElementById('creativityLevel').value=this.value;">
+                <option value="0.0" selected>0.0 — Factual &amp; Precise</option>
+                <option value="0.4">0.4 — Balanced</option>
+                <option value="0.8">0.8 — Creative</option>
               </select>
             </div>
 
-            <div>
-              <label class="form-label sb-text" for="modalSystemPrompt">Custom System Prompt</label>
-              <textarea id="modalSystemPrompt" class="form-control sb-text" rows="3" placeholder="You are a private offline AI assistant. Answer using the provided document context accurately and never leak confidential credentials."></textarea>
+            <div class="setting-block">
+              <label class="setting-label" for="modalSystemPrompt">System Prompt</label>
+              <textarea id="modalSystemPrompt" class="form-control setting-textarea" rows="3" placeholder="You are a private offline AI assistant. Answer using the provided document context accurately and never leak confidential credentials."></textarea>
             </div>
           </div>
-        </div>
 
-        <!-- Tab 2: Embedding & Vectors -->
-        <div id="secSettingsEmbedding" class="settings-tab-pane" style="display:none;">
-          <div style="display:flex; flex-direction:column; gap:0.85rem;">
-            <div>
-              <label class="form-label sb-text" for="modalEmbedModel">Embedding Model Engine</label>
-              <select id="modalEmbedModel" class="form-control sb-text">
-                <option value="fastembed-bge-small" selected>FastEmbed: BAAI/bge-small-en-v1.5 (High Speed ONNX)</option>
-                <option value="hf-minilm">HuggingFace: all-MiniLM-L6-v2 (Standard 384-dim)</option>
-                <option value="hf-bge-m3">HuggingFace: BAAI/bge-m3 (Dense 1024-dim Multi-Lingual)</option>
-                <option value="ollama-nomic">Ollama: nomic-embed-text (Local Ollama daemon)</option>
-              </select>
+          <!-- Tab 2: Vectors -->
+          <div id="secSettingsEmbedding" class="settings-tab-pane" style="display:none;">
+            <div class="setting-row">
+              <label class="setting-label" for="modalChunkSize">Chunk Size</label>
+              <input id="modalChunkSize" type="number" class="form-control setting-control" value="1000" min="100" max="4000" step="100" onchange="document.getElementById('chunkSize').value=this.value;" />
             </div>
 
-            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:0.75rem;">
-              <div>
-                <label class="form-label sb-text" for="modalChunkSize">Chunk Block Size</label>
-                <input id="modalChunkSize" type="number" class="form-control sb-text" value="1000" min="100" max="4000" step="100" onchange="document.getElementById('chunkSize').value=this.value;" />
-              </div>
-              <div>
-                <label class="form-label sb-text" for="modalChunkOverlap">Chunk Overlap</label>
-                <input id="modalChunkOverlap" type="number" class="form-control sb-text" value="200" min="0" max="1000" step="50" onchange="document.getElementById('chunkOverlap').value=this.value;" />
-              </div>
+            <div class="setting-row">
+              <label class="setting-label" for="modalChunkOverlap">Chunk Overlap</label>
+              <input id="modalChunkOverlap" type="number" class="form-control setting-control" value="200" min="0" max="1000" step="50" onchange="document.getElementById('chunkOverlap').value=this.value;" />
             </div>
 
-            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:0.75rem;">
-              <div>
-                <label class="form-label sb-text" for="modalTopK">Top-K Context Chunks</label>
-                <select id="modalTopK" class="form-control sb-text">
-                  <option value="3">3 Chunks (Fastest)</option>
-                  <option value="5" selected>5 Chunks (Balanced)</option>
-                  <option value="8">8 Chunks (High Context)</option>
-                </select>
-              </div>
-              <div>
-                <label class="form-label sb-text" for="modalSimThreshold">Similarity Cutoff (0.0 - 1.0)</label>
-                <input id="modalSimThreshold" type="number" class="form-control sb-text" value="0.0" min="0.0" max="1.0" step="0.05" />
-              </div>
-            </div>
-
-            <div>
-              <label class="form-label sb-text" for="vectorStoreType">Vector Store Engine</label>
-              <select id="vectorStoreType" class="form-control sb-text" onchange="const isRemote = this.value!=='FAISS'; document.getElementById('remoteVectorSettings').style.display = isRemote ? 'block' : 'none';">
-                <option value="FAISS" selected>FAISS (Local Disk / In-Memory)</option>
-                <option value="Qdrant">Qdrant Vector Database</option>
+            <div class="setting-row">
+              <label class="setting-label" for="vectorStoreType">Vector Store</label>
+              <select id="vectorStoreType" class="form-control setting-control" onchange="const isRemote = this.value!=='FAISS'; document.getElementById('remoteVectorSettings').style.display = isRemote ? 'flex' : 'none';">
+                <option value="FAISS" selected>FAISS (Local)</option>
+                <option value="Qdrant">Qdrant</option>
                 <option value="Chroma">Chroma DB</option>
               </select>
             </div>
 
-            <div id="remoteVectorSettings" style="display:none; padding: 0.65rem; background: var(--bg-raised); border-radius: 6px; border: 1px solid var(--border);">
-              <div id="remoteVectorUrlGroup" style="margin-bottom: 0.5rem;">
-                <label class="form-label sb-text" for="vectorStoreHost">Host URL</label>
-                <input id="vectorStoreHost" type="url" class="form-control sb-text" placeholder="http://localhost:6333" />
+            <div id="remoteVectorSettings" class="settings-subpanel" style="display:none; flex-direction:column; gap:0.6rem;">
+              <div id="remoteVectorUrlGroup" class="setting-row" style="border-bottom:none; padding:0;">
+                <label class="setting-label" for="vectorStoreHost">Host URL</label>
+                <input id="vectorStoreHost" type="url" class="form-control setting-control" placeholder="http://localhost:6333" />
               </div>
-              <div id="remoteVectorApiKeyGroup" style="margin-bottom: 0.5rem;">
-                <label class="form-label sb-text" for="vectorStoreApiKey">API Key (Optional)</label>
-                <input id="vectorStoreApiKey" type="password" class="form-control sb-text" placeholder="api-key-here" />
+              <div id="remoteVectorApiKeyGroup" class="setting-row" style="border-bottom:none; padding:0;">
+                <label class="setting-label" for="vectorStoreApiKey">API Key</label>
+                <input id="vectorStoreApiKey" type="password" class="form-control setting-control" placeholder="Optional" />
               </div>
-              <div style="display:flex; gap:0.4rem;">
-                <button id="btnTestVector" type="button" class="btn btn-secondary" style="flex:1; font-size:0.7rem; padding:0.4rem;">Test Link</button>
-                <button id="btnSaveVector" type="button" class="btn btn-primary" style="flex:1; font-size:0.7rem; padding:0.4rem;">Save Config</button>
+              <div style="display:flex; gap:0.5rem; justify-content:flex-end;">
+                <button id="btnTestVector" type="button" class="btn btn-secondary">Test Link</button>
+                <button id="btnSaveVector" type="button" class="btn btn-primary">Save Config</button>
               </div>
             </div>
           </div>
-        </div>
 
-        <!-- Tab 3: Safety & Privacy -->
-        <div id="secSettingsSafety" class="settings-tab-pane" style="display:none;">
-          <div style="display:flex; flex-direction:column; gap:0.85rem;">
-            <label class="toggle-row" for="modalGuardrailsToggle">
-              <span class="toggle-label sb-text" style="font-weight:700;">Enable Multi-Tier Privacy Guardrails</span>
-              <div class="toggle-switch">
+          <!-- Tab 3: Guardrails -->
+          <div id="secSettingsSafety" class="settings-tab-pane" style="display:none;">
+            <div class="setting-row">
+              <label class="setting-label" for="modalGuardrailsToggle">Privacy Guardrails</label>
+              <label class="toggle-switch" for="modalGuardrailsToggle">
                 <input type="checkbox" id="modalGuardrailsToggle" checked onchange="document.getElementById('guardrailsToggle').checked=this.checked;" />
                 <span class="toggle-slider"></span>
-              </div>
-            </label>
+              </label>
+            </div>
 
-            <div>
-              <label class="form-label sb-text" for="modalSensitivitySelect">Data Sensitivity Classification</label>
-              <select id="modalSensitivitySelect" class="form-control sb-text" onchange="document.getElementById('sensitivitySelect').value=this.value; const topSens=document.getElementById('topbarSensitivitySelect'); if(topSens) topSens.value=this.value; if(window.onSensitivityChange) window.onSensitivityChange();">
-                <option value="Public">Public (Jailbreak Protection Only)</option>
-                <option value="Internal" selected>Internal (+ Credentials &amp; API Keys)</option>
-                <option value="Confidential">Confidential (+ PII, SSN, Emails)</option>
-                <option value="Restricted">Restricted (+ Medical / Financial Lockdown)</option>
+            <div class="setting-row">
+              <label class="setting-label" for="modalSensitivitySelect">Sensitivity Level</label>
+              <select id="modalSensitivitySelect" class="form-control setting-control" onchange="document.getElementById('sensitivitySelect').value=this.value; const topSens=document.getElementById('topbarSensitivitySelect'); if(topSens) topSens.value=this.value; if(window.onSensitivityChange) window.onSensitivityChange();">
+                <option value="Public">Public (Jailbreak Only)</option>
+                <option value="Internal" selected>Internal (Credentials &amp; Keys)</option>
+                <option value="Confidential">Confidential (PII, SSN, Emails)</option>
+                <option value="Restricted">Restricted (Strict Lockdown)</option>
               </select>
             </div>
 
-            <div>
-              <label class="form-label sb-text" for="policyInputPatterns">Custom Blocked Regex Patterns</label>
-              <textarea id="policyInputPatterns" class="form-control sb-text" rows="2" placeholder="sk-[a-zA-Z0-9]{48}, ghp_[a-zA-Z0-9]{36}"></textarea>
+            <div class="setting-block">
+              <label class="setting-label" for="policyInputPatterns">Custom Blocked Regex Patterns</label>
+              <textarea id="policyInputPatterns" class="form-control setting-textarea" rows="3" placeholder="sk-[a-zA-Z0-9]{48}, ghp_[a-zA-Z0-9]{36}"></textarea>
             </div>
           </div>
-        </div>
 
-        <!-- Tab 4: Document Studio -->
-        <div id="secSettingsDoc" class="settings-tab-pane" style="display:none;">
-          <div style="display:flex; flex-direction:column; gap:0.85rem;">
-            <div>
-              <label class="form-label sb-text" for="modalDetailSelect">Document Reading Strategy</label>
-              <select id="modalDetailSelect" class="form-control sb-text" onchange="document.getElementById('detailLevelSelect').value=this.value;">
-                <option value="quick">Quick &amp; Broad (Fastest)</option>
-                <option value="balanced" selected>Balanced (Recommended)</option>
-                <option value="deep">Deep Analysis (High Granularity)</option>
+          <!-- Tab 4: Documents -->
+          <div id="secSettingsDoc" class="settings-tab-pane" style="display:none;">
+            <div class="setting-row">
+              <label class="setting-label" for="modalDetailSelect">Reading Strategy</label>
+              <select id="modalDetailSelect" class="form-control setting-control" onchange="document.getElementById('detailLevelSelect').value=this.value;">
+                <option value="quick">Quick &amp; Broad</option>
+                <option value="balanced" selected>Balanced</option>
+                <option value="deep">Deep Analysis</option>
               </select>
             </div>
-            <p class="hint-text" style="font-size:0.75rem; color:var(--text-secondary);">
-              To upload or index documents, use the <strong>+ Doc Studio</strong> button in the topbar or the file dropzone in the Document Studio drawer.
-            </p>
           </div>
-        </div>
 
-                <!-- Tab 6: Network & Sharing -->
-        <div id="secSettingsNetwork" class="settings-tab-pane" style="display:none;">
-          <div style="display:flex; flex-direction:column; gap:0.85rem;">
-            <div>
-              <label class="form-label sb-text" for="settingsHostAddress">Host System Address</label>
-              <div style="display:flex; gap:0.5rem; align-items:center;">
-                <input id="settingsHostAddress" type="text" class="form-control sb-text" readonly value="http://localhost:8000" />
-                <button class="btn btn-secondary" type="button" onclick="navigator.clipboard.writeText(document.getElementById('settingsHostAddress').value); toast('Host address copied!', 'success');" style="font-size:0.75rem; padding:0.45rem 0.8rem;">Copy</button>
+          <!-- Tab 5: Audit Logs -->
+          <div id="secSettingsAudit" class="settings-tab-pane" style="display:none;">
+            <div class="setting-row" style="border-bottom:none; padding-bottom:0.25rem;">
+              <span class="setting-label">Validation Stream</span>
+              <button id="btnRefreshAuditLogs" type="button" class="btn btn-secondary">Refresh</button>
+            </div>
+            <div id="auditLoggerContent" class="audit-log-console">
+              <div style="color: var(--text-muted);">[SYSTEM READY] Offline guardrails monitoring active.</div>
+            </div>
+          </div>
+
+          <!-- Tab 6: Network -->
+          <div id="secSettingsNetwork" class="settings-tab-pane" style="display:none;">
+            <div class="setting-row">
+              <label class="setting-label" for="settingsHostAddress">Host Address</label>
+              <div style="display:flex; gap:0.45rem; align-items:center; width:260px;">
+                <input id="settingsHostAddress" type="text" class="form-control" readonly value="http://localhost:8000" />
+                <button class="btn btn-secondary" type="button" onclick="navigator.clipboard.writeText(document.getElementById('settingsHostAddress').value); toast('Host address copied!', 'success');">Copy</button>
               </div>
-              <span class="hint-text" style="font-size:0.72rem; color:var(--text-secondary); margin-top:0.25rem; display:block;">
-                All AI inference and RAG processing executes locally on this host system. Connected client devices communicate via HTTP/WebSockets.
-              </span>
             </div>
 
-            <div style="border: 1px solid var(--border); border-radius:8px; padding:0.75rem; background: var(--bg-surface);">
-              <div style="font-weight:700; font-size:0.82rem; margin-bottom:0.3rem;">Multi-Device Network Sharing</div>
-              <p style="font-size:0.75rem; color:var(--text-secondary); margin-bottom:0.75rem;">
-                Multiple client devices (phones, tablets, laptops) can access the same share link concurrently. Each device maintains its own isolated session or synchronizes live based on your control policies.
-              </p>
-              <button class="btn btn-primary" type="button" onclick="document.getElementById('btnSettingsCenterClose').click(); const shareBtn=document.getElementById('btnShareSession'); if(shareBtn) shareBtn.click();" style="font-size:0.75rem; padding:0.45rem 0.9rem;">
-                Open Share Manager &amp; Client Activity
+            <div class="setting-row">
+              <span class="setting-label">LAN Share Manager</span>
+              <button class="btn btn-secondary" type="button" onclick="document.getElementById('btnSettingsCenterClose').click(); const shareBtn=document.getElementById('btnShareSession'); if(shareBtn) shareBtn.click();">
+                Open Share Manager
               </button>
             </div>
           </div>
         </div>
-
-        <!-- Tab 5: Audit & Security Logs -->
-        <div id="secSettingsAudit" class="settings-tab-pane" style="display:none;">
-          <div style="display:flex; flex-direction:column; gap:0.6rem;">
-            <label class="form-label sb-text">Live Guardrails Validation Stream</label>
-            <div id="auditLoggerContent" style="max-height: 200px; overflow-y: auto; font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; background: var(--bg-base); padding: 0.6rem; border-radius: 6px; border: 1px solid var(--border); color: var(--text-primary);">
-              <div style="color: var(--text-muted);">[SYSTEM READY] Offline guardrails monitoring active.</div>
-            </div>
-            <button id="btnRefreshAuditLogs" type="button" class="btn btn-ghost" style="align-self:flex-start; font-size:0.72rem;">Refresh Log Stream</button>
-          </div>
-        </div>
       </div>
 
-      <div style="display:flex; justify-content:flex-end; padding-top:0.75rem; border-top:1px solid var(--border); margin-top:1rem;">
+      <div class="modal-footer-bar">
         <button id="btnSaveSettingsCenter" class="btn btn-primary" onclick="document.getElementById('settingsCenterModal').style.display='none';">Save &amp; Apply</button>
       </div>
     </div>
@@ -1281,10 +1066,31 @@
         if (btn) btn.classList.remove('active');
         if (sec) sec.style.display = 'none';
       });
-      const activeBtn = document.getElementById('tabSettings' + (tabName.charAt(0).toUpperCase() + tabName.slice(1)));
-      const activeSec = document.getElementById('secSettings' + (tabName.charAt(0).toUpperCase() + tabName.slice(1)));
+      const key = tabName.charAt(0).toUpperCase() + tabName.slice(1);
+      const activeBtn = document.getElementById('tabSettings' + key);
+      const activeSec = document.getElementById('secSettings' + key);
       if (activeBtn) activeBtn.classList.add('active');
-      if (activeSec) activeSec.style.display = 'block';
+      if (activeSec) activeSec.style.display = 'flex';
+    }
+
+    function syncSettingsModalFromState() {
+      const pairs = [
+        ['modelSelect', 'modalModelSelect'],
+        ['ollamaEndpoint', 'modalOllamaEndpoint'],
+        ['creativityLevel', 'modalCreativity'],
+        ['chunkSize', 'modalChunkSize'],
+        ['chunkOverlap', 'modalChunkOverlap'],
+        ['sensitivitySelect', 'modalSensitivitySelect'],
+        ['detailLevelSelect', 'modalDetailSelect']
+      ];
+      pairs.forEach(([srcId, dstId]) => {
+        const src = document.getElementById(srcId);
+        const dst = document.getElementById(dstId);
+        if (src && dst && src.value) dst.value = src.value;
+      });
+      const gSrc = document.getElementById('guardrailsToggle');
+      const gDst = document.getElementById('modalGuardrailsToggle');
+      if (gSrc && gDst) gDst.checked = gSrc.checked;
     }
 
     document.addEventListener('DOMContentLoaded', () => {
@@ -1292,10 +1098,30 @@
       const btnHeaderOpen = document.getElementById('btnHeaderSettings');
       const modal = document.getElementById('settingsCenterModal');
       const btnClose = document.getElementById('btnSettingsCenterClose');
+      const btnSave = document.getElementById('btnSaveSettingsCenter');
 
-      if (btnOpen) btnOpen.addEventListener('click', () => { if(modal) modal.style.display = 'flex'; });
-      if (btnHeaderOpen) btnHeaderOpen.addEventListener('click', () => { if(modal) modal.style.display = 'flex'; });
-      if (btnClose) btnClose.addEventListener('click', () => { if(modal) modal.style.display = 'none'; });
+      const openSettings = () => {
+        syncSettingsModalFromState();
+        if (modal) modal.style.display = 'flex';
+      };
+
+      if (btnOpen) btnOpen.addEventListener('click', openSettings);
+      if (btnHeaderOpen) btnHeaderOpen.addEventListener('click', openSettings);
+      if (btnClose) btnClose.addEventListener('click', () => { if (modal) modal.style.display = 'none'; });
+      if (btnSave) btnSave.addEventListener('click', () => {
+        const savePolicyBtn = document.getElementById('btnSavePolicy');
+        if (savePolicyBtn) savePolicyBtn.click();
+        if (modal) modal.style.display = 'none';
+      });
+
+      // React-Bits SpotlightCard cursor tracking
+      document.querySelectorAll('.spotlight-card').forEach(card => {
+        card.addEventListener('mousemove', (e) => {
+          const rect = card.getBoundingClientRect();
+          card.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
+          card.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
+        });
+      });
     });
   </script>
 

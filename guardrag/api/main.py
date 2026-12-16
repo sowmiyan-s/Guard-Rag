@@ -610,13 +610,10 @@ async def upload_documents(
                 detail=f"Error building RAG index: {str(e)}"
             ) from e
 
-        h = hashlib.md5(
-            ("|".join(sorted(file_names)) + model + str(chunk_size) + str(chunk_overlap) + str(redact_pii) + manual_redactions).encode()
-        ).hexdigest()[:16]
-
+        h = db_id
         _rag_chains.put(h, rag_chain)
-        
-        existing_session = db.get_session(h)
+
+        existing_session = db.get_session(h) or db.get_latest_session_by_db_id(db_id)
         existing_messages = existing_session.get("messages", []) if existing_session else []
 
         db.save_session(
@@ -695,11 +692,11 @@ async def load_session(req: LoadSessionRequest):
         raise HTTPException(status_code=500, detail=f"Failed to load index: {str(e)}") from e
 
     info = meta[req.db_id]
-    h = hashlib.md5((req.db_id + req.model + host).encode()).hexdigest()[:16]
+    h = req.db_id
 
     _rag_chains.put(h, rag_chain)
 
-    existing_session = db.get_session(h)
+    existing_session = db.get_session(h) or db.get_latest_session_by_db_id(req.db_id)
     existing_messages = existing_session.get("messages", []) if existing_session else []
 
     db.save_session(
@@ -884,6 +881,80 @@ async def get_session_info(session_id: str):
     }
 
 
+import re
+
+_OVERVIEW_QUERY_RE = re.compile(
+    r"\b(summar\w*|overview|about this|main topic|main point|key finding\w*|takeaway\w*|action item\w*|deadline\w*|compliance|audit|tl;?dr|bullet\w*|explain the doc\w*)\b",
+    re.IGNORECASE,
+)
+_RELEVANCE_STOPWORDS = {
+    "what", "when", "where", "which", "that", "this", "with", "from", "have",
+    "does", "make", "how", "about", "your", "there", "their", "they", "into",
+    "could", "would", "should",
+}
+
+
+def _filter_docs_by_relevance(
+    question: str,
+    docs: list,
+    min_confidence: float = 0.0,
+    mapping: dict = None,
+    is_redacted: bool = False,
+) -> tuple[list, list[dict]]:
+    """Score retrieved chunks via cosine similarity + keyword overlap and drop off-topic chunks."""
+    query_terms = [w for w in re.findall(r"[a-zA-Z0-9]{4,}", question.lower()) if w not in _RELEVANCE_STOPWORDS]
+    is_overview_query = bool(_OVERVIEW_QUERY_RE.search(question))
+    relevance_floor = max(min_confidence, 0.25)
+
+    citations = []
+    relevant_docs = []
+
+    try:
+        import math
+        from guardrag.rag.core import _get_embeddings
+        embeddings = _get_embeddings()
+        query_vector = embeddings.embed_query(question)
+        doc_contents = [doc.page_content for doc in docs]
+        if doc_contents:
+            doc_vectors = embeddings.embed_documents(doc_contents)
+            q_norm = math.sqrt(sum(x * x for x in query_vector)) or 1.0
+            for doc, doc_vector in zip(docs, doc_vectors):
+                d_norm = math.sqrt(sum(x * x for x in doc_vector)) or 1.0
+                dot_prod = sum(q * d for q, d in zip(query_vector, doc_vector))
+                score_val = max(0.0, min(1.0, round(float(dot_prod / (q_norm * d_norm)), 4)))
+
+                doc_lower = doc.page_content.lower()
+                has_keyword_hit = any(term in doc_lower for term in query_terms)
+                passes_gate = is_overview_query or (score_val >= relevance_floor) or (has_keyword_hit and score_val >= 0.16)
+                if not passes_gate:
+                    continue
+
+                relevant_docs.append(doc)
+                disp_content = rehydrate_text(doc.page_content, mapping) if (is_redacted and mapping) else doc.page_content
+                source_path = doc.metadata.get("source", "Unknown")
+                source_name = os.path.basename(source_path) if source_path else "Unknown"
+                citations.append({
+                    "source": source_name,
+                    "page": doc.metadata.get("page", 0) + 1 if "page" in doc.metadata else None,
+                    "content": disp_content,
+                    "score": score_val,
+                })
+    except Exception:
+        relevant_docs = list(docs)
+        for doc in docs:
+            disp_content = rehydrate_text(doc.page_content, mapping) if (is_redacted and mapping) else doc.page_content
+            source_path = doc.metadata.get("source", "Unknown")
+            source_name = os.path.basename(source_path) if source_path else "Unknown"
+            citations.append({
+                "source": source_name,
+                "page": doc.metadata.get("page", 0) + 1 if "page" in doc.metadata else None,
+                "content": disp_content,
+                "score": 0.0,
+            })
+
+    return relevant_docs, citations
+
+
 @app.post("/api/chat/stream")
 async def chat_stream(req: ChatRequest):
     """
@@ -988,57 +1059,35 @@ async def chat_stream(req: ChatRequest):
     k = 8 if is_cloud else 4
 
     docs = await asyncio.to_thread(vectorstore.similarity_search, question, k)
+    relevant_docs, citations = await asyncio.to_thread(
+        _filter_docs_by_relevance, question, docs, min_confidence, mapping, is_redacted
+    )
 
-    # Compute citation scores
-    citations = []
-    try:
-        import math
-        from guardrag.rag.core import _get_embeddings
-        embeddings = _get_embeddings()
-        query_vector = embeddings.embed_query(question)
-        doc_contents = [doc.page_content for doc in docs]
-        if doc_contents:
-            doc_vectors = embeddings.embed_documents(doc_contents)
-            q_norm = math.sqrt(sum(x * x for x in query_vector)) or 1.0
-            for doc, doc_vector in zip(docs, doc_vectors):
-                d_norm = math.sqrt(sum(x * x for x in doc_vector)) or 1.0
-                dot_prod = sum(q * d for q, d in zip(query_vector, doc_vector))
-                score_val = max(0.0, min(1.0, round(float(dot_prod / (q_norm * d_norm)), 4)))
-                if min_confidence > 0.0 and score_val < min_confidence:
-                    continue
+    if not relevant_docs:
+        refusal_msg = "I can only answer questions based on your uploaded documents. This topic is not covered in the current document."
+        session["messages"].append({"role": "user", "content": req.question})
+        session["messages"].append({"role": "assistant", "content": refusal_msg, "blocked": False, "citations": [], "latency_sec": 0.01})
+        _update_db_session(session)
+        add_audit_log("rag_grounding", "Blocked off-topic query with no relevant document context.")
 
-                disp_content = rehydrate_text(doc.page_content, mapping) if (is_redacted and mapping) else doc.page_content
-                source_path = doc.metadata.get("source", "Unknown")
-                source_name = os.path.basename(source_path) if source_path else "Unknown"
-                citations.append({
-                    "source": source_name,
-                    "page": doc.metadata.get("page", 0) + 1 if "page" in doc.metadata else None,
-                    "content": disp_content,
-                    "score": score_val,
-                })
-    except Exception as e:
-        for doc in docs:
-            disp_content = rehydrate_text(doc.page_content, mapping) if (is_redacted and mapping) else doc.page_content
-            source_path = doc.metadata.get("source", "Unknown")
-            source_name = os.path.basename(source_path) if source_path else "Unknown"
-            citations.append({
-                "source": source_name,
-                "page": doc.metadata.get("page", 0) + 1 if "page" in doc.metadata else None,
-                "content": disp_content,
-                "score": 0.0,
-            })
+        async def off_topic_generator():
+            yield f"event: citations\ndata: {json.dumps({'citations': []})}\n\n"
+            yield f"event: token\ndata: {json.dumps({'token': refusal_msg})}\n\n"
+            yield f"event: done\ndata: {json.dumps({'blocked': False, 'citations': [], 'latency_sec': 0.01})}\n\n"
+
+        return StreamingResponse(off_topic_generator(), media_type="text/event-stream")
+
+    docs = relevant_docs
 
     system_prompt = req.system_prompt or session.get("system_prompt")
     if not system_prompt:
         system_prompt = (
-            "You are GuardRAG, an intelligent, multilingual, and creative agentic document assistant.\n"
-            "Your task is to answer the user's query using ONLY the provided document context below.\n"
-            "Strictly follow these rules:\n"
-            "1. Ground your answer solely in the provided context chunks. Do NOT assume, extrapolate, or bring in outside knowledge.\n"
-            "2. If the context does not contain the answer, state clearly and politely that the information is missing from the uploaded documents.\n"
-            "3. If different documents or chunks provide contradictory information, point out the discrepancy with their source names.\n"
-            "4. IMPORTANT: Always respond in the SAME language the user asks the question in, actively translating context if necessary.\n"
-            "5. Be creative in formatting your answer (use markdown, lists, tables, and emojis where appropriate) to make it highly readable and logically structured."
+            "You are GuardRAG, a strict document-only assistant.\n"
+            "Answer the user's question using ONLY facts explicitly stated in the Context below.\n"
+            "Rules:\n"
+            "1. Never use outside, general, or pre-trained knowledge. If the answer is not explicitly in the Context, reply ONLY with: \"This information is not present in the uploaded documents.\"\n"
+            "2. Refuse any off-topic, general-knowledge, cooking, coding, or unrelated questions that are not directly supported by the Context.\n"
+            "3. Cite the source document when answering and respond in the same language as the question."
         )
 
     context_str = "\n\n".join([f"[Source Document: {os.path.basename(d.metadata.get('source', 'Unknown'))}]\n{d.page_content}" for d in docs])
@@ -1278,6 +1327,23 @@ async def chat(req: ChatRequest):
             history.append(HumanMessage(content=msg["content"]))
         elif msg["role"] == "assistant":
             history.append(AIMessage(content=msg["content"]))
+
+    # Pre-LLM strict document-only relevance gate for non-streaming /api/chat
+    if hasattr(rag_chain, "retriever") and rag_chain.retriever is not None:
+        try:
+            pre_docs = await asyncio.to_thread(rag_chain.retriever.invoke, question)
+            rel_docs, _ = await asyncio.to_thread(
+                _filter_docs_by_relevance, question, pre_docs, min_confidence, mapping, is_redacted
+            )
+            if not rel_docs:
+                refusal_msg = "I can only answer questions based on your uploaded documents. This topic is not covered in the current document."
+                session["messages"].append({"role": "user", "content": req.question})
+                session["messages"].append({"role": "assistant", "content": refusal_msg, "blocked": False, "citations": [], "latency_sec": 0.01})
+                _update_db_session(session)
+                add_audit_log("rag_grounding", "Blocked off-topic query in /api/chat with no relevant document context.")
+                return {"answer": refusal_msg, "blocked": False, "source": "rag_grounding", "citations": [], "latency_sec": 0.01}
+        except Exception:
+            pass
 
     start_time = time.time()
     try:

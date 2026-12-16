@@ -43,12 +43,8 @@ dependencies = [
     "langchain-community>=0.3.0",
     "langchain-text-splitters>=0.3.0",
     "langchain-ollama>=0.2.0",
-    "langchain-huggingface>=0.1.0",
     "langchain-classic>=0.1.0",
     "fastembed>=0.2.7",
-    "sentence-transformers>=2.7.0",
-    "transformers>=4.40.0",
-    "torch>=2.0.0",
     "faiss-cpu>=1.8.0",
     "pypdf>=4.2.0",
     "docx2txt>=0.8",
@@ -59,7 +55,6 @@ dependencies = [
     "nest_asyncio>=1.6.0",
     "rich>=13.0.0",
     "pydantic>=2.7.0",
-    "gunicorn>=22.0.0",
 ]
 
 classifiers = [
@@ -79,6 +74,15 @@ classifiers = [
 ]
 
 [project.optional-dependencies]
+hf = [
+    "langchain-huggingface>=0.1.0",
+    "sentence-transformers>=2.7.0",
+    "transformers>=4.40.0",
+    "torch>=2.0.0",
+]
+server = [
+    "gunicorn>=22.0.0; sys_platform != 'win32'",
+]
 dev = [
     "pytest>=8.0.0",
     "pytest-cov>=4.1.0",

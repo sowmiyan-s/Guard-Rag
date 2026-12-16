@@ -5,12 +5,14 @@ import time
 from pathlib import Path
 
 def get_data_dir() -> Path:
-    """Return the data directory for GuardRAG storage (databases, FAISS indices, policies)."""
+    """Return the persistent host data directory for GuardRAG storage (databases, FAISS indices, policies)."""
     env_dir = os.environ.get("GUARDRAG_DATA_DIR")
     if env_dir:
         p = Path(env_dir)
-    else:
+    elif (Path.cwd() / ".guardrag_storage").exists():
         p = Path.cwd() / ".guardrag_storage"
+    else:
+        p = Path.home() / ".guardrag"
     p.mkdir(parents=True, exist_ok=True)
     return p
 
@@ -139,6 +141,37 @@ def get_session(session_id: str):
         if not row:
             return None
         
+        return {
+            "session_id": row[0],
+            "db_id": row[1],
+            "model": row[2],
+            "files": json.loads(row[3]),
+            "chunk_size": row[4],
+            "redact_pii": bool(row[5]),
+            "system_prompt": row[6],
+            "sensitivity_level": row[7],
+            "enable_guardrails": bool(row[8]),
+            "temperature": row[9],
+            "chunk_overlap": row[10],
+            "custom_rules": json.loads(row[11]) if row[11] else [],
+            "messages": json.loads(row[12]) if row[12] else [],
+            "read_only": bool(row[13])
+        }
+
+def get_latest_session_by_db_id(db_id: str):
+    """Retrieve the most recent host session (preferring one with messages) for a given db_id."""
+    with _get_connection() as conn:
+        cursor = conn.cursor()
+        cursor.execute("""
+            SELECT session_id, db_id, model, files, chunk_size, redact_pii, system_prompt, sensitivity_level, enable_guardrails, temperature, chunk_overlap, custom_rules, messages, read_only
+            FROM sessions
+            WHERE db_id = ?
+            ORDER BY CASE WHEN messages IS NOT NULL AND messages != '[]' AND messages != '' THEN 0 ELSE 1 END, rowid DESC
+            LIMIT 1
+        """, (db_id,))
+        row = cursor.fetchone()
+        if not row:
+            return None
         return {
             "session_id": row[0],
             "db_id": row[1],

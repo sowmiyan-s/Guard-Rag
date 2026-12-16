@@ -33,14 +33,14 @@ export const Footer: React.FC<{
           <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
             <a
               href="#quickstart"
-              className="inline-flex items-center justify-center bg-[#00b91e] px-9 py-4 text-xs font-bold uppercase tracking-[0.16em] text-[#060709] shadow-[0_0_32px_rgba(0,185,30,0.25)] transition-all duration-200 hover:scale-[1.03] hover:bg-[#14cf32]"
+              className="inline-flex items-center justify-center rounded-lg bg-[#00b91e] px-8 py-3.5 text-xs font-bold uppercase tracking-[0.14em] text-[#060709] shadow-[0_0_28px_rgba(0,185,30,0.25)] transition-all duration-200 hover:bg-[#14cf32]"
             >
               Get Started
             </a>
             <button
               type="button"
               onClick={() => onOpenDocs?.('introduction')}
-              className="inline-flex items-center justify-center border border-zinc-300 bg-zinc-50 px-8 py-4 text-xs font-bold uppercase tracking-[0.16em] text-zinc-800 transition-colors hover:border-[#00b91e]/50 hover:text-zinc-950 dark:border-white/[0.15] dark:bg-white/[0.03] dark:text-zinc-200 dark:hover:text-white"
+              className="inline-flex items-center justify-center rounded-lg border border-white/[0.12] bg-white/[0.03] px-7 py-3.5 text-xs font-bold uppercase tracking-[0.14em] text-zinc-200 transition-colors hover:border-[#00b91e]/50 hover:bg-white/[0.06] hover:text-white"
             >
               Documentation
             </button>
