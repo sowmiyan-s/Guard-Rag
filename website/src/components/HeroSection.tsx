@@ -18,12 +18,6 @@ export const HeroSection: React.FC<{ onOpenDocs?: () => void }> = ({ onOpenDocs 
     <section className="relative overflow-hidden pt-32 sm:pt-40">
       <BeamsBackground className="absolute inset-0 z-0" />
 
-      {/* Gentle ambient radial blend */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-20 z-0 h-[600px] w-full max-w-5xl -translate-x-1/2 rounded-full bg-[#00b91e]/[0.05] blur-[160px]"
-      />
-
       <div className="relative z-10 mx-auto w-full max-w-[1840px] px-6 sm:px-12 lg:px-16 2xl:px-20">
         <div className="mx-auto flex max-w-5xl flex-col items-center text-center">
           {/* Announcement Pill */}
@@ -34,9 +28,8 @@ export const HeroSection: React.FC<{ onOpenDocs?: () => void }> = ({ onOpenDocs 
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, ease: EASE }}
-            className="mb-8 inline-flex items-center gap-2.5 rounded-full border border-white/[0.12] bg-[#0a0b10]/80 px-4 py-1.5 text-xs font-medium text-zinc-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] backdrop-blur-md transition-all hover:border-[#00b91e]/45 hover:text-white"
+            className="mb-8 inline-flex items-center gap-2.5 rounded-full border border-white/[0.12] bg-[#0a0b10]/80 px-4 py-1.5 text-xs font-medium text-zinc-300 backdrop-blur-md transition-colors hover:border-[#00b91e]/45 hover:text-white"
           >
-            <span className="flex h-2 w-2 rounded-full bg-[#00b91e] shadow-[0_0_8px_#00b91e]" />
             <span>100% Offline</span>
             <span className="text-zinc-600">·</span>
             <span className="font-semibold text-[#4ade80]">Free &amp; Open Source ↗</span>

@@ -1,76 +1,42 @@
-import React, { useRef } from 'react';
-import { motion, useScroll, useTransform } from 'framer-motion';
+import React from 'react';
 import { REPO_META } from '../data/guardragData';
 
 export const Footer: React.FC<{
   onOpenDocs?: (sectionId?: string) => void;
 }> = ({ onOpenDocs }) => {
-  const bannerRef = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: bannerRef,
-    offset: ['start end', 'end end'],
-  });
-  const wordmarkY = useTransform(scrollYProgress, [0, 1], [48, 0]);
-
   return (
-    <footer className="border-t border-white/[0.08] bg-black text-white">
-      {/* Brand CTA Banner */}
-      <div
-        ref={bannerRef}
-        className="relative overflow-hidden bg-black pt-24 text-white sm:pt-32"
-      >
-        {/* Subtle emerald ambient spotlight */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute left-1/2 top-1/2 h-[420px] w-full max-w-4xl -translate-x-1/2 -translate-y-1/3 rounded-full bg-[#00b91e]/[0.1] blur-[150px] dark:bg-[#00b91e]/[0.12]"
-        />
-
-        <div className="relative z-10 mx-auto flex max-w-4xl flex-col items-center px-6 text-center">
-          <h2 className="text-3xl font-semibold tracking-[-0.03em] text-white sm:text-5xl">
-            Private AI starts now.
+    <footer className="border-t border-white/[0.08] bg-[#060709] text-white">
+      {/* Clean SaaS CTA Band (no 19vw gradient wordmark or blur orb) */}
+      <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-8 px-6 py-20 sm:flex-row sm:items-center sm:px-10">
+        <div>
+          <h2 className="text-2xl font-semibold tracking-[-0.03em] text-white sm:text-4xl">
+            Private AI starts on your machine.
           </h2>
-
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
-            <a
-              href="#quickstart"
-              className="inline-flex items-center justify-center rounded-lg bg-[#00b91e] px-8 py-3.5 text-xs font-bold uppercase tracking-[0.14em] text-[#060709] shadow-[0_0_28px_rgba(0,185,30,0.25)] transition-all duration-200 hover:bg-[#14cf32]"
-            >
-              Get Started
-            </a>
-            <button
-              type="button"
-              onClick={() => onOpenDocs?.('introduction')}
-              className="inline-flex items-center justify-center rounded-lg border border-white/[0.12] bg-white/[0.03] px-7 py-3.5 text-xs font-bold uppercase tracking-[0.14em] text-zinc-200 transition-colors hover:border-[#00b91e]/50 hover:bg-white/[0.06] hover:text-white"
-            >
-              Documentation
-            </button>
-          </div>
+          <p className="mt-2 text-sm text-zinc-400 sm:text-base">
+            Install in seconds with Python and Ollama. Free and open source under MIT.
+          </p>
         </div>
 
-        {/* Giant Scroll-Sliding Cropped Brand Wordmark */}
-        <motion.div
-          style={{ y: wordmarkY }}
-          className="relative z-10 mt-12 sm:mt-16 w-full overflow-hidden select-none text-center"
-          aria-hidden="true"
-        >
-          <div
-            className="text-[19vw] font-bold leading-[0.74] tracking-[-0.055em] translate-y-[6%]"
-            style={{
-              WebkitTextFillColor: 'transparent',
-              WebkitBackgroundClip: 'text',
-              backgroundClip: 'text',
-              backgroundImage:
-                'linear-gradient(180deg, rgba(255,255,255,0.16) 0%, rgba(0,185,30,0.28) 65%, rgba(0,185,30,0.03) 100%)',
-            }}
+        <div className="flex flex-wrap items-center gap-3">
+          <a
+            href="#quickstart"
+            className="inline-flex items-center justify-center rounded-lg bg-[#00b91e] px-6 py-3 text-sm font-semibold text-[#040905] transition-colors hover:bg-[#14cf32]"
           >
-            GuardRAG
-          </div>
-        </motion.div>
+            Get Started
+          </a>
+          <button
+            type="button"
+            onClick={() => onOpenDocs?.('introduction')}
+            className="inline-flex items-center justify-center rounded-lg border border-white/[0.12] bg-white/[0.03] px-6 py-3 text-sm font-semibold text-zinc-200 transition-colors hover:border-white/[0.25] hover:text-white"
+          >
+            Documentation
+          </button>
+        </div>
       </div>
 
-      {/* Ultra-Minimalist Single-Row Footer Bar */}
-      <div className="border-t border-white/[0.08] bg-black">
-        <div className="mx-auto flex w-full max-w-[1840px] flex-col items-center justify-between gap-4 px-6 py-7 text-xs text-zinc-400 sm:flex-row sm:px-12">
+      {/* Minimalist Single-Row Footer Bar */}
+      <div className="border-t border-white/[0.08] bg-[#060709]">
+        <div className="mx-auto flex w-full max-w-6xl flex-col items-center justify-between gap-4 px-6 py-6 text-xs text-zinc-400 sm:flex-row sm:px-10">
           {/* Left Links */}
           <div className="flex flex-wrap items-center justify-center gap-6">
             <a href="#showcase" className="transition-colors hover:text-white">

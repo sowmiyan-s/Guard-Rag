@@ -45,15 +45,15 @@ export const ProductStorySection: React.FC = () => {
       id="story"
       className="relative border-t border-white/[0.08] bg-[#060709] pt-20 sm:pt-28"
     >
-      {/* Centered Section Header */}
-      <div className="mx-auto mb-14 max-w-3xl px-6 text-center">
-        <div className="mb-3 font-mono text-xs font-semibold uppercase tracking-wider text-[#00b91e]">
+      {/* Left-Aligned Section Header */}
+      <div className="mx-auto mb-14 max-w-6xl px-6 sm:px-10">
+        <div className="mb-2.5 text-xs font-semibold uppercase tracking-wider text-[#00b91e]">
           How It Works
         </div>
         <h2 className="text-3xl font-semibold tracking-[-0.03em] text-white sm:text-5xl">
           Private intelligence, simplified.
         </h2>
-        <p className="mt-4 text-base text-zinc-400 sm:text-lg">
+        <p className="mt-3 text-base text-zinc-400 sm:text-lg">
           Three simple steps from document to verified answer.
         </p>
       </div>

@@ -51,9 +51,9 @@ export const ApplicationsSection: React.FC = () => {
       id="applications"
       className="relative border-t border-white/[0.08] bg-[#060709] pt-20 sm:pt-28"
     >
-      {/* Centered Section Header */}
-      <div className="mx-auto mb-16 max-w-3xl px-6 text-center">
-        <div className="mb-3 font-mono text-xs font-semibold uppercase tracking-wider text-[#00b91e]">
+      {/* Left-Aligned Section Header */}
+      <div className="mx-auto mb-14 max-w-6xl px-6 sm:px-10">
+        <div className="mb-2.5 text-xs font-semibold uppercase tracking-wider text-[#00b91e]">
           Applications &amp; Control
         </div>
         <h2 className="text-3xl font-semibold tracking-[-0.03em] text-white sm:text-5xl">
