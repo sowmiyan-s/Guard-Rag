@@ -1,4 +1,5 @@
 import React from 'react';
+import { motion } from 'framer-motion';
 import { COMPARISON_ROWS } from '../data/guardragData';
 
 const StatusCell: React.FC<{ text: string; status: 'yes' | 'warn' | 'no'; highlight?: boolean }> = ({
@@ -12,8 +13,8 @@ const StatusCell: React.FC<{ text: string; status: 'yes' | 'warn' | 'no'; highli
         <span
           className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${
             highlight
-              ? 'bg-[#00b91e]/15 text-[#009918] ring-1 ring-[#00b91e]/40 dark:bg-[#00b91e]/20 dark:text-[#00b91e]'
-              : 'bg-zinc-100 text-zinc-700 dark:bg-white/[0.06] dark:text-zinc-300'
+              ? 'bg-[#00b91e]/20 text-[#00b91e] ring-1 ring-[#00b91e]/40'
+              : 'bg-white/[0.06] text-zinc-300'
           }`}
         >
           <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
@@ -22,9 +23,7 @@ const StatusCell: React.FC<{ text: string; status: 'yes' | 'warn' | 'no'; highli
         </span>
         <span
           className={`text-sm sm:text-base leading-snug ${
-            highlight
-              ? 'font-semibold text-zinc-950 dark:text-white'
-              : 'font-medium text-zinc-800 dark:text-zinc-200'
+            highlight ? 'font-semibold text-white' : 'font-medium text-zinc-200'
           }`}
         >
           {text}
@@ -36,17 +35,17 @@ const StatusCell: React.FC<{ text: string; status: 'yes' | 'warn' | 'no'; highli
   if (status === 'warn') {
     return (
       <div className="flex items-center gap-3">
-        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-amber-500/15 text-amber-600 ring-1 ring-amber-500/30 dark:bg-amber-500/10 dark:text-amber-400/80 dark:ring-amber-500/25">
-          <span className="h-1.5 w-1.5 rounded-full bg-amber-500 dark:bg-amber-400/90" />
+        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-amber-500/10 text-amber-400/85 ring-1 ring-amber-500/25">
+          <span className="h-1.5 w-1.5 rounded-full bg-amber-400/90" />
         </span>
-        <span className="text-sm sm:text-base leading-snug text-zinc-600 dark:text-zinc-400">{text}</span>
+        <span className="text-sm sm:text-base leading-snug text-zinc-400">{text}</span>
       </div>
     );
   }
 
   return (
     <div className="flex items-center gap-3">
-      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-zinc-100 text-zinc-400 ring-1 ring-zinc-200 dark:bg-white/[0.03] dark:text-zinc-600 dark:ring-white/[0.08]">
+      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white/[0.03] text-zinc-600 ring-1 ring-white/[0.08]">
         <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
           <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
         </svg>
@@ -60,23 +59,42 @@ export const ComparisonMatrix: React.FC = () => {
   return (
     <section
       id="comparison"
-      className="relative border-t border-white/[0.08] bg-[#060709] pt-20 sm:pt-28"
+      className="relative overflow-hidden border-t border-white/[0.08] bg-[#060709] pt-24 sm:pt-32"
     >
-      {/* Centered Section Header */}
-      <div className="mx-auto mb-14 max-w-3xl px-6 text-center">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-arch-dots opacity-40"
+      />
+
+      {/* Left-Aligned Section Header */}
+      <motion.div
+        initial={{ opacity: 0, y: 18 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.25 }}
+        transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+        className="relative z-10 mx-auto mb-14 max-w-6xl px-6 sm:px-10"
+      >
         <div className="mb-3 font-mono text-xs font-semibold uppercase tracking-wider text-[#00b91e]">
           Private Alternative to Cloud AI
         </div>
-        <h2 className="text-3xl font-semibold tracking-[-0.03em] text-white sm:text-5xl">
-          How GuardRAG compares.
-        </h2>
-        <p className="mt-4 text-base leading-relaxed text-zinc-400 sm:text-lg">
-          Built for complete ownership, privacy control, and zero cloud dependency.
-        </p>
-      </div>
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+          <h2 className="text-3xl font-semibold tracking-[-0.03em] text-white sm:text-5xl">
+            How GuardRAG compares.
+          </h2>
+          <p className="max-w-md text-base leading-relaxed text-zinc-400">
+            Built for complete ownership, privacy control, and zero cloud dependency.
+          </p>
+        </div>
+      </motion.div>
 
       {/* Edge-to-Edge Architectural Comparison Grid */}
-      <div className="w-full overflow-x-auto border-y border-white/[0.08] bg-[#060709]">
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.15 }}
+        transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+        className="relative z-10 w-full overflow-x-auto border-y border-white/[0.08] bg-[#060709]"
+      >
         <table className="w-full min-w-[780px] border-collapse text-left">
           <thead>
             <tr className="border-b border-white/[0.08] bg-[#08090d]">
@@ -121,15 +139,15 @@ export const ComparisonMatrix: React.FC = () => {
             {COMPARISON_ROWS.map((row) => (
               <tr
                 key={row.capability}
-                className="group transition-colors hover:bg-zinc-50/70 dark:hover:bg-white/[0.015]"
+                className="group transition-colors hover:bg-white/[0.015]"
               >
-                <td className="px-8 py-6 text-base font-semibold text-zinc-950 dark:text-white sm:px-12 lg:px-16">
+                <td className="px-8 py-6 text-base font-semibold text-white sm:px-12 lg:px-16">
                   {row.capability}
                 </td>
-                <td className="border-x border-[#00b91e]/25 bg-[#00b91e]/[0.04] px-8 py-6 sm:px-10 transition-colors group-hover:bg-[#00b91e]/[0.07] dark:bg-[#00b91e]/[0.035] dark:group-hover:bg-[#00b91e]/[0.06]">
+                <td className="border-x border-[#00b91e]/25 bg-[#00b91e]/[0.035] px-8 py-6 sm:px-10 transition-colors group-hover:bg-[#00b91e]/[0.06]">
                   <StatusCell text={row.guardrag.text} status={row.guardrag.status} highlight />
                 </td>
-                <td className="border-r border-zinc-200 px-8 py-6 sm:px-10 dark:border-white/[0.06]">
+                <td className="border-r border-white/[0.06] px-8 py-6 sm:px-10">
                   <StatusCell text={row.cloud.text} status={row.cloud.status} />
                 </td>
                 <td className="px-8 py-6 sm:px-10">
@@ -139,7 +157,7 @@ export const ComparisonMatrix: React.FC = () => {
             ))}
           </tbody>
         </table>
-      </div>
+      </motion.div>
     </section>
   );
 };

@@ -1,4 +1,5 @@
 import React from 'react';
+import { motion } from 'framer-motion';
 
 interface ApplicationItem {
   title: string;
@@ -61,12 +62,19 @@ export const ApplicationsSection: React.FC = () => {
         </h2>
       </div>
 
-      {/* Edge-to-Edge Alternating Split Rows */}
+      {/* Edge-to-Edge Alternating Split Rows with Scroll Reveals */}
       <div className="w-full border-y border-white/[0.08] divide-y divide-white/[0.08]">
         {APPLICATIONS.map((item, idx) => {
           const imageFirst = idx % 2 === 0;
           return (
-            <div key={item.title} className="group grid w-full grid-cols-1 lg:grid-cols-2">
+            <motion.div
+              key={item.title}
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+              className="group grid w-full grid-cols-1 lg:grid-cols-2"
+            >
               <div
                 className={`relative aspect-[16/10] w-full overflow-hidden bg-[#050608] ${
                   imageFirst
@@ -83,7 +91,7 @@ export const ApplicationsSection: React.FC = () => {
               </div>
 
               <div
-                className={`flex flex-col justify-center bg-[#060709] px-8 py-14 sm:px-14 lg:px-20 xl:px-28 lg:py-20 ${
+                className={`relative flex flex-col justify-center bg-[#060709] px-8 py-14 sm:px-14 lg:px-20 xl:px-28 lg:py-20 ${
                   imageFirst ? 'lg:order-2' : 'lg:order-1'
                 }`}
               >
@@ -97,7 +105,7 @@ export const ApplicationsSection: React.FC = () => {
                   {item.description}
                 </p>
               </div>
-            </div>
+            </motion.div>
           );
         })}
       </div>

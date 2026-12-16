@@ -1,4 +1,5 @@
 import React from 'react';
+import { motion } from 'framer-motion';
 
 const STEPS = [
   {
@@ -40,14 +41,28 @@ const STEPS = [
 ];
 
 export const ProductStorySection: React.FC = () => {
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+    e.currentTarget.style.setProperty('--my', `${e.clientY - rect.top}px`);
+  };
+
   return (
     <section
       id="story"
-      className="relative border-t border-white/[0.08] bg-[#060709] pt-20 sm:pt-28"
+      className="relative overflow-hidden border-t border-white/[0.08] bg-[#060709] pt-20 sm:pt-28"
     >
+      <div aria-hidden="true" className="bg-arch-grid pointer-events-none absolute inset-0 opacity-50 [mask-image:radial-gradient(ellipse_75%_65%_at_50%_0%,#000_25%,transparent_100%)]" />
+
       {/* Left-Aligned Section Header */}
-      <div className="mx-auto mb-14 max-w-6xl px-6 sm:px-10">
-        <div className="mb-2.5 text-xs font-semibold uppercase tracking-wider text-[#00b91e]">
+      <motion.div
+        initial={{ opacity: 0, y: 18 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.3 }}
+        transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+        className="relative z-10 mx-auto mb-14 max-w-6xl px-6 sm:px-10"
+      >
+        <div className="mb-2.5 font-mono text-xs font-semibold uppercase tracking-wider text-[#00b91e]">
           How It Works
         </div>
         <h2 className="text-3xl font-semibold tracking-[-0.03em] text-white sm:text-5xl">
@@ -56,15 +71,20 @@ export const ProductStorySection: React.FC = () => {
         <p className="mt-3 text-base text-zinc-400 sm:text-lg">
           Three simple steps from document to verified answer.
         </p>
-      </div>
+      </motion.div>
 
-      {/* Edge-to-Edge 3-Column 21st.dev Architectural Bento Grid */}
-      <div className="w-full border-y border-white/[0.08]">
+      {/* Edge-to-Edge 3-Column Spotlight Architectural Bento Grid */}
+      <div className="relative z-10 w-full border-y border-white/[0.08]">
         <div className="grid w-full grid-cols-1 divide-y divide-white/[0.08] md:grid-cols-3 md:divide-x md:divide-y-0">
-          {STEPS.map((step) => (
-            <div
+          {STEPS.map((step, idx) => (
+            <motion.div
               key={step.num}
-              className="group relative bg-[#060709] px-8 py-14 transition-colors duration-300 hover:bg-white/[0.02] sm:px-12 lg:px-16 lg:py-16"
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.25 }}
+              transition={{ duration: 0.45, delay: idx * 0.08, ease: [0.16, 1, 0.3, 1] }}
+              onMouseMove={handleMouseMove}
+              className="saas-spotlight group relative bg-[#060709] px-8 py-14 transition-colors duration-300 hover:bg-white/[0.015] sm:px-12 lg:px-16 lg:py-16"
             >
               <div
                 aria-hidden="true"
@@ -89,7 +109,7 @@ export const ProductStorySection: React.FC = () => {
               <p className="mt-3.5 text-base leading-relaxed text-zinc-400">
                 {step.description}
               </p>
-            </div>
+            </motion.div>
           ))}
         </div>
       </div>

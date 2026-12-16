@@ -124,6 +124,12 @@ const GuardRAGRealtimeApp: React.FC = () => {
     clicking = frame >= 1105 && frame <= 1114;
   }
 
+  // Subtle 3D camera drift across the live UI simulation
+  const camScale = interpolate(frame, [0, 30, 300, 330, 600, 630, 1050, 1080], [0.97, 1, 1, 1.015, 1.015, 1, 1, 1.02], {
+    extrapolateRight: 'clamp',
+  });
+  const camRotY = Math.sin(frame / 140) * 1.4;
+
   return (
     <AbsoluteFill
       style={{
@@ -132,6 +138,8 @@ const GuardRAGRealtimeApp: React.FC = () => {
         color: '#f4f4f5',
         display: 'flex',
         flexDirection: 'row',
+        perspective: 1400,
+        transform: `scale(${camScale}) rotateY(${camRotY}deg)`,
       }}
     >
       {/* Left Sidebar */}
@@ -527,6 +535,28 @@ const GuardRAGRealtimeApp: React.FC = () => {
       </div>
 
       <CursorPointer x={cursorX} y={cursorY} clicking={clicking} />
+
+      {/* Subtle Kinetic Phase Pill Overlay (top-right HUD) */}
+      <div
+        style={{
+          position: 'absolute',
+          bottom: 18,
+          left: 260,
+          fontFamily: MONO,
+          fontSize: 11,
+          color: '#4ade80',
+          backgroundColor: 'rgba(6,7,9,0.85)',
+          border: '1px solid rgba(0,185,30,0.3)',
+          borderRadius: 999,
+          padding: '4px 12px',
+          letterSpacing: '0.06em',
+        }}
+      >
+        {phase === 'upload' && '01 · LOCAL DOCUMENT INGESTION'}
+        {phase === 'security' && '02 · 4-TIER GUARDRAILS'}
+        {phase === 'chat' && '03 · GROUNDED Q&A & CITATIONS'}
+        {phase === 'share' && '04 · LAN WIFI SHARING'}
+      </div>
     </AbsoluteFill>
   );
 };

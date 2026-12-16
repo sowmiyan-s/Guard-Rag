@@ -37,11 +37,21 @@ export const QuickstartSection: React.FC = () => {
   return (
     <section
       id="quickstart"
-      className="relative border-t border-white/[0.08] bg-[#060709] py-24 sm:py-32"
+      className="relative overflow-hidden border-t border-white/[0.08] bg-[#060709] py-24 sm:py-32"
     >
-      <div className="mx-auto w-full max-w-5xl px-6 sm:px-10">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-arch-grid opacity-45"
+      />
+      <div className="relative z-10 mx-auto w-full max-w-6xl px-6 sm:px-10">
         {/* Compact Quick Install Command Bar (21st.dev Terminal Pill) */}
-        <div className="mb-16 flex flex-col items-start justify-between gap-6 border-b border-white/[0.08] pb-12 sm:flex-row sm:items-center">
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.25 }}
+          transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+          className="mb-16 flex flex-col items-start justify-between gap-6 border-b border-white/[0.08] pb-12 sm:flex-row sm:items-center"
+        >
           <div>
             <div className="font-mono text-xs font-semibold uppercase tracking-wider text-[#00b91e]">
               Quick Start
@@ -62,7 +72,7 @@ export const QuickstartSection: React.FC = () => {
               {copied ? <span className="text-[#00b91e]">Copied</span> : 'Copy'}
             </button>
           </div>
-        </div>
+        </motion.div>
 
         {/* Numbered Hairline FAQ List */}
         <div className="border-t border-white/[0.08]">

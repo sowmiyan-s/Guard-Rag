@@ -60,3 +60,37 @@
   animation: border-beam calc(var(--duration) * 1s) infinite linear;
   animation-delay: var(--delay);
 }
+
+/* Architectural SaaS Grid & Dot Patterns */
+.bg-arch-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.bg-arch-dots {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Specular SaaS Spotlight Card */
+.saas-spotlight {
+  position: relative;
+  --mx: 50%;
+  --my: 50%;
+}
+
+.saas-spotlight::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(320px circle at var(--mx) var(--my), rgba(0, 185, 30, 0.12), transparent 65%);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  pointer-events: none;
+}
+
+.saas-spotlight:hover::before {
+  opacity: 1;
+}
