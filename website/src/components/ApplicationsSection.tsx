@@ -10,37 +10,37 @@ interface ApplicationItem {
 
 const APPLICATIONS: ApplicationItem[] = [
   {
-    title: 'Use Any Ollama Model Based on Requirement',
+    title: 'Run any local Ollama model.',
     description:
-      'Switch effortlessly between lightweight, fast models for everyday summaries and larger reasoning models for complex legal or financial analysis—all running locally via Ollama.',
+      'Switch between fast lightweight models for quick summaries and larger models for legal or financial analysis—all running locally on your machine.',
     image: '/assets/feature-ollama.jpg',
     alt: 'Modular local Ollama AI model cartridges',
   },
   {
-    title: 'Custom Controlling Confidentiality Level',
+    title: 'Control privacy per document.',
     description:
-      'Adjust privacy enforcement dynamically to match your document sensitivity. Choose from baseline filtering up to strict PII, credential, and regulated compliance masking.',
+      'Set the right protection level for every file, from baseline prompt filtering to strict PII, credential, and compliance redaction.',
     image: '/assets/feature-confidentiality.jpg',
     alt: 'Precision multi-tier confidentiality control dial',
   },
   {
-    title: 'Shared Across the Local Network',
+    title: 'Share across your office Wi-Fi.',
     description:
-      'Broadcast your private workspace over your office Wi-Fi or local LAN. Teammates can query indexed documents directly from their browser with zero external internet uploads.',
+      'Open a private link on your local network so teammates can ask questions in their browser—with zero internet uploads.',
     image: '/assets/feature-lan.jpg',
     alt: 'Private local network workstation nodes inside protective dome',
   },
   {
-    title: 'Share With Access Control of the Chat Session',
+    title: 'Share with strict access control.',
     description:
-      'Stay in full command of every shared session. Grant read-only query access to guests while keeping document uploads, system settings, and host controls strictly locked.',
+      'Choose read-only or interactive chat, hide past history if needed, and keep uploads and host settings locked down.',
     image: '/assets/feature-access.jpg',
     alt: 'Cryptographic glass shield and hardware key for session access control',
   },
   {
-    title: 'Completely Offline, No Internet Required',
+    title: 'Works completely offline.',
     description:
-      'Operates in 100% air-gapped environments. From document parsing and vector indexing to AI reasoning and voice synthesis, nothing ever leaves your machine.',
+      'Built for air-gapped environments. Parsing, vector search, reasoning, and voice briefings never leave your device.',
     image: '/assets/feature-offline.jpg',
     alt: 'Air-gapped offline carbon-titanium cube inside emerald ring',
   },
@@ -53,14 +53,20 @@ export const ApplicationsSection: React.FC = () => {
       className="relative border-t border-white/[0.08] bg-[#060709] pt-20 sm:pt-28"
     >
       {/* Left-Aligned Section Header */}
-      <div className="mx-auto mb-14 max-w-6xl px-6 sm:px-10">
-        <div className="mb-2.5 text-xs font-semibold uppercase tracking-wider text-[#00b91e]">
+      <motion.div
+        initial={{ opacity: 0, y: 18 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.3 }}
+        transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+        className="mx-auto mb-14 max-w-6xl px-6 sm:px-10"
+      >
+        <div className="mb-2.5 font-mono text-xs font-semibold uppercase tracking-wider text-[#00b91e]">
           Applications &amp; Control
         </div>
         <h2 className="text-3xl font-semibold tracking-[-0.03em] text-white sm:text-5xl">
           Built for real-world control.
         </h2>
-      </div>
+      </motion.div>
 
       {/* Edge-to-Edge Alternating Split Rows with Scroll Reveals */}
       <div className="w-full border-y border-white/[0.08] divide-y divide-white/[0.08]">
@@ -76,7 +82,7 @@ export const ApplicationsSection: React.FC = () => {
               className="group grid w-full grid-cols-1 lg:grid-cols-2"
             >
               <div
-                className={`relative aspect-[16/10] w-full overflow-hidden bg-[#050608] ${
+                className={`relative aspect-video w-full overflow-hidden bg-[#050608] ${
                   imageFirst
                     ? 'lg:order-1 lg:border-r lg:border-white/[0.08]'
                     : 'lg:order-2 lg:border-l lg:border-white/[0.08]'

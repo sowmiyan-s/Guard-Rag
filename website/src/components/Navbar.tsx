@@ -37,10 +37,10 @@ export const Navbar: React.FC<NavbarProps> = ({ isDocs = false, onOpenDocs, onGo
     >
       <motion.div
         style={{ scaleX }}
-        className="fixed inset-x-0 top-0 z-50 h-[2px] origin-left bg-[#00b91e]"
+        className="absolute inset-x-0 top-0 z-50 h-[2px] origin-left bg-[#00b91e]"
       />
 
-      <div className="mx-auto flex h-14 w-full max-w-[1840px] items-center justify-between px-6 sm:px-10 lg:px-14">
+      <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between px-6 sm:px-10">
         <a
           href="#/"
           onClick={(e) => {

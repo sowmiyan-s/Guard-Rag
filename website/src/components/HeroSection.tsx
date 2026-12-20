@@ -18,7 +18,7 @@ export const HeroSection: React.FC<{ onOpenDocs?: () => void }> = ({ onOpenDocs 
     <section className="relative overflow-hidden pt-32 sm:pt-40">
       <BeamsBackground className="absolute inset-0 z-0" />
 
-      <div className="relative z-10 mx-auto w-full max-w-[1840px] px-6 sm:px-12 lg:px-16 2xl:px-20">
+      <div className="relative z-10 mx-auto w-full max-w-6xl px-6 sm:px-10">
         <div className="mx-auto flex max-w-5xl flex-col items-center text-center">
           {/* Announcement Pill */}
           <motion.a
@@ -134,13 +134,13 @@ export const HeroSection: React.FC<{ onOpenDocs?: () => void }> = ({ onOpenDocs 
             <div className="text-3xl font-bold tracking-tight text-white sm:text-4xl whitespace-nowrap">100% Local</div>
             <div className="mt-2 text-base font-semibold text-emerald-400">Fast Execution</div>
             <p className="mt-1.5 text-sm leading-relaxed text-zinc-400">
-              Runs on free Ollama models on your CPU.
+              Runs on free local Ollama models.
             </p>
           </div>
 
           <div className="flex flex-col items-center text-center sm:items-start sm:text-left px-8 py-10 sm:px-12 lg:px-14">
             <div className="text-3xl font-bold tracking-tight text-white sm:text-4xl whitespace-nowrap">Universal</div>
-            <div className="mt-2 text-base font-semibold text-emerald-400">9+ Formats</div>
+            <div className="mt-2 text-base font-semibold text-emerald-400">9 Formats</div>
             <p className="mt-1.5 text-sm leading-relaxed text-zinc-400">
               PDFs, Excel, Word, slides, and whole folders.
             </p>

@@ -87,6 +87,10 @@ export const ComparisonMatrix: React.FC = () => {
         </div>
       </motion.div>
 
+      <div className="relative z-10 mx-auto mb-3 max-w-6xl px-6 text-right font-mono text-[11px] text-zinc-500 sm:hidden">
+        Swipe to compare →
+      </div>
+
       {/* Edge-to-Edge Architectural Comparison Grid */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}

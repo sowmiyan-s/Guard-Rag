@@ -29,7 +29,7 @@ export const QuickstartSection: React.FC = () => {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
   const copyInstall = () => {
-    navigator.clipboard.writeText('pip install guard-rag');
+    navigator.clipboard.writeText('pip install guard-rag && guard-rag');
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
@@ -83,6 +83,7 @@ export const QuickstartSection: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setOpenFaq(isOpen ? null : idx)}
+                  aria-expanded={isOpen}
                   className="group flex w-full items-center justify-between gap-6 py-7 text-left transition-colors focus:outline-none sm:py-9"
                 >
                   <div className="flex items-baseline gap-6 sm:gap-12">
