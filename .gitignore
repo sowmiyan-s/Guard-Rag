@@ -38,6 +38,7 @@ pip-delete-this-directory.txt
 
 # ── Testing / Benchmarks ──────────────────────────────────────────────────────
 .pytest_cache/
+.ruff_cache/
 .benchmarks/
 .tox/
 .coverage
@@ -72,9 +73,11 @@ logs/
 # ── Docker ────────────────────────────────────────────────────────────────────
 # Note: .dockerignore is intentionally tracked in git
 
-# ── Website (website/) ────────────────────────────────────────────────────────
+# ── Website & Video ───────────────────────────────────────────────────────────
 node_modules/
 website/node_modules/
 website/dist/
 website/.vite/
 website/*.local
+video/node_modules/
+video/out/
