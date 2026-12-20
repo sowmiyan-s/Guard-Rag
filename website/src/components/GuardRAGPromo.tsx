@@ -2,7 +2,6 @@ import React from 'react';
 import {
   AbsoluteFill,
   Easing,
-  Img,
   interpolate,
   spring,
   useCurrentFrame,
@@ -12,7 +11,7 @@ import {TransitionSeries, linearTiming} from '@remotion/transitions';
 import {fade} from '@remotion/transitions/fade';
 import {slide} from '@remotion/transitions/slide';
 
-/* â”€â”€ Self-hosted fonts â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ── Self-hosted fonts ────────────────────────────────────── */
 const loadLocalFonts = () => {
   
   const defs: [string, string, string][] = [
@@ -41,7 +40,7 @@ loadLocalFonts();
 const INTER = "'Inter', -apple-system, BlinkMacSystemFont, sans-serif";
 const MONO = "'JetBrains Mono', ui-monospace, monospace";
 
-/* â”€â”€ Brand tokens (GuardRAG Obsidian + Emerald) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ── Brand tokens (GuardRAG Obsidian + Emerald) ───────────── */
 const BG = '#060709';
 const SURFACE = '#0b0d12';
 const SURFACE_2 = '#10131a';
@@ -55,19 +54,19 @@ const DIM = '#71717a';
 
 const EASE = Easing.bezier(0.16, 1, 0.3, 1);
 
-/* â”€â”€ 60fps Master Timeline (â‰ˆ 59.25 seconds) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ── 60fps Master Timeline (≈ 59.25 seconds) ──────────────── */
 export const PROMO_FPS = 60;
 const D = {
-  hook: 240,    // 4.0s  â€” Pattern interrupt
-  problem: 300, // 5.0s  â€” Loss aversion
-  reveal: 300,  // 5.0s  â€” Brand reveal
-  upload: 450,  // 7.5s  â€” Step 1: Drop & index locally
-  privacy: 480, // 8.0s  â€” Step 2: 4 privacy tiers + live masking
-  chat: 540,    // 9.0s  â€” Step 3: Typing, streaming & citations
-  models: 330,  // 5.5s  â€” Step 4: Ollama local models
-  share: 420,   // 7.0s  â€” Step 5: Office Wi-Fi share & access control
-  stats: 270,   // 4.5s  â€” Trust anchor stats wall
-  cta: 360,     // 6.0s  â€” Grand finale CTA
+  hook: 240,    // 4.0s  — Pattern interrupt
+  problem: 300, // 5.0s  — Loss aversion
+  reveal: 300,  // 5.0s  — Brand reveal
+  upload: 450,  // 7.5s  — Step 1: Drop & index locally
+  privacy: 480, // 8.0s  — Step 2: 4 privacy tiers + live masking
+  chat: 540,    // 9.0s  — Step 3: Typing, streaming & citations
+  models: 330,  // 5.5s  — Step 4: Ollama local models
+  share: 420,   // 7.0s  — Step 5: Office Wi-Fi share & access control
+  stats: 270,   // 4.5s  — Trust anchor stats wall
+  cta: 360,     // 6.0s  — Grand finale CTA
 };
 const T_DUR = 15;
 
@@ -84,7 +83,7 @@ export const PROMO_DURATION =
   D.cta -
   T_DUR * 9;
 
-/* â”€â”€ Motion utilities â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ── Motion utilities ─────────────────────────────────────── */
 const prog = (frame: number, start: number, dur = 18) =>
   interpolate(frame, [start, start + dur], [0, 1], {
     extrapolateLeft: 'clamp',
@@ -198,7 +197,7 @@ const BorderBeamCard: React.FC<{
         width,
         height,
         borderRadius: radius,
-        padding: 1.5,
+        padding: 1.5, boxSizing: 'border-box', flexShrink: 0,
         background: active
           ? `conic-gradient(from ${angle}deg at 50% 50%, rgba(255,255,255,0.08) 0deg, rgba(255,255,255,0.08) 250deg, ${GREEN} 310deg, ${GREEN_SOFT} 335deg, rgba(255,255,255,0.08) 360deg)`
           : BORDER,
@@ -389,7 +388,7 @@ function lerpWaypoints(
   return {x: last.x, y: last.y};
 }
 
-/* â”€â”€ Persistent background (dot matrix + emerald light) â”€â”€â”€â”€â”€ */
+/* ── Persistent background (dot matrix + emerald light) ───── */
 const Backdrop: React.FC = () => {
   const frame = useCurrentFrame();
   const dx = Math.sin(frame / 180) * 14;
@@ -452,7 +451,7 @@ const AppWindowBar: React.FC<{title: string; badge?: string}> = ({title, badge})
       <span style={{width: 11, height: 11, borderRadius: 99, background: '#2d3139'}} />
       <span style={{width: 11, height: 11, borderRadius: 99, background: '#2d3139'}} />
       <span style={{width: 10}} />
-      <Img src={'/assets/logo.png'} style={{width: 20, height: 20, objectFit: 'contain'}} />
+      <img src={'/assets/logo.png'} style={{width: 20, height: 20, objectFit: 'contain'}} />
       <span style={{fontSize: 15, fontWeight: 600, color: '#d4d4d8', fontFamily: INTER}}>{title}</span>
     </div>
     {badge ? (
@@ -537,7 +536,7 @@ const CopyCol: React.FC<{
                 flexShrink: 0,
               }}
             >
-              âœ“
+              ✓
             </span>
             {pt}
           </div>
@@ -547,14 +546,14 @@ const CopyCol: React.FC<{
   </div>
 );
 
-/* â”€â”€ Scene 1: Hook â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ── Scene 1: Hook ────────────────────────────────────────── */
 const HookScene: React.FC = () => {
   const frame = useCurrentFrame();
   const lineW = prog(frame, 68, 28) * 320;
   return (
     <AbsoluteFill style={{alignItems: 'center', justifyContent: 'center', fontFamily: INTER}}>
       <AbsoluteFill style={{opacity: 0.28}}>
-        <Img
+        <img
           src={'/assets/hero-gradient.jpg'}
           style={{width: '100%', height: '100%', objectFit: 'cover'}}
         />
@@ -594,7 +593,7 @@ const HookScene: React.FC = () => {
   );
 };
 
-/* â”€â”€ Scene 2: Problem (Loss Aversion Contrast) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ── Scene 2: Problem (Loss Aversion Contrast) ────────────── */
 const ProblemScene: React.FC = () => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
@@ -683,7 +682,7 @@ const ProblemScene: React.FC = () => {
   );
 };
 
-/* â”€â”€ Scene 3: Brand Reveal â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ── Scene 3: Brand Reveal ────────────────────────────────── */
 const RevealScene: React.FC = () => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
@@ -700,13 +699,13 @@ const RevealScene: React.FC = () => {
       >
         <BorderBeamCard width={148} height={148} radius={38} speed={2.2}>
           <div style={{width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
-            <Img src={'/assets/logo.png'} style={{width: 92, height: 92, objectFit: 'contain'}} />
+            <img src={'/assets/logo.png'} style={{width: 92, height: 92, objectFit: 'contain'}} />
           </div>
         </BorderBeamCard>
       </div>
 
       <Reveal delay={20} dur={18} y={16}>
-        <Img src={'/assets/wordmark.png'} style={{height: 76, width: 'auto', objectFit: 'contain'}} />
+        <img src={'/assets/wordmark.png'} style={{height: 76, width: 'auto', objectFit: 'contain'}} />
       </Reveal>
 
       <MaskLine delay={38} dur={20}>
@@ -745,7 +744,7 @@ const RevealScene: React.FC = () => {
   );
 };
 
-/* â”€â”€ Scene 4: Step 1 â€” Interactive Upload & Indexing UI â”€â”€â”€â”€â”€ */
+/* ── Scene 4: Step 1 — Interactive Upload & Indexing UI ───── */
 const UploadDemoScene: React.FC = () => {
   const frame = useCurrentFrame();
   const dropped = frame >= 120;
@@ -759,7 +758,7 @@ const UploadDemoScene: React.FC = () => {
     }),
   );
   const stageLabel = done
-    ? 'Ready â€” 142 chunks indexed locally'
+    ? 'Ready — 142 chunks indexed locally'
     : pct < 28
       ? 'Parsing PDF, Excel & slides...'
       : pct < 56
@@ -789,7 +788,7 @@ const UploadDemoScene: React.FC = () => {
       }}
     >
       <CopyCol
-        step="STEP 01 Â· UPLOAD"
+        step="STEP 01 · UPLOAD"
         title={
           <>
             Drop any file.
@@ -841,13 +840,13 @@ const UploadDemoScene: React.FC = () => {
                     color: GREEN_SOFT,
                   }}
                 >
-                  â†‘
+                  ↑
                 </div>
                 <div style={{fontSize: 22, fontWeight: 600, color: TEXT}}>
                   Drop documents here or <span style={{color: GREEN_SOFT}}>browse files</span>
                 </div>
                 <div style={{fontSize: 15, color: DIM, marginTop: 8, fontFamily: MONO}}>
-                  PDF Â· XLSX Â· PPTX Â· DOCX Â· HTML Â· TXT Â· MD Â· CSV Â· JSON
+                  PDF · XLSX · PPTX · DOCX · HTML · TXT · MD · CSV · JSON
                 </div>
               </div>
 
@@ -895,7 +894,7 @@ const UploadDemoScene: React.FC = () => {
                     boxShadow: !processing && dropped ? '0 0 28px rgba(0,185,30,0.45)' : 'none',
                   }}
                 >
-                  {done ? 'Indexed âœ“' : processing ? 'Processing...' : 'Process Files'}
+                  {done ? 'Indexed ✓' : processing ? 'Processing...' : 'Process Files'}
                 </div>
 
                 {processing && (
@@ -937,7 +936,7 @@ const UploadDemoScene: React.FC = () => {
   );
 };
 
-/* â”€â”€ Scene 5: Step 2 â€” Privacy Tiers + Live Masking â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ── Scene 5: Step 2 — Privacy Tiers + Live Masking ───────── */
 const PrivacyDemoScene: React.FC = () => {
   const frame = useCurrentFrame();
   const tiers = [
@@ -967,7 +966,7 @@ const PrivacyDemoScene: React.FC = () => {
       }}
     >
       <CopyCol
-        step="STEP 02 Â· PRIVACY"
+        step="STEP 02 · PRIVACY"
         title={
           <>
             Hide secrets
@@ -1065,7 +1064,7 @@ const PrivacyDemoScene: React.FC = () => {
                   <span style={{color: masked ? GREEN_SOFT : '#fca5a5', fontWeight: 600}}>
                     {masked ? '[PERSON_1]' : 'Jane Miller'}
                   </span>
-                  {'   '}Â·{'   '}Key:{' '}
+                  {'   '}·{'   '}Key:{' '}
                   <span style={{color: masked ? GREEN_SOFT : '#fca5a5', fontWeight: 600}}>
                     {masked ? '[REDACTED_API_KEY]' : 'sk-live-94a2f8b1...'}
                   </span>
@@ -1085,7 +1084,7 @@ const PrivacyDemoScene: React.FC = () => {
   );
 };
 
-/* â”€â”€ Scene 6: Step 3 â€” Typing, Streaming & Citation Click â”€â”€â”€ */
+/* ── Scene 6: Step 3 — Typing, Streaming & Citation Click ─── */
 const ChatDemoScene: React.FC = () => {
   const frame = useCurrentFrame();
   const question = 'What are the main Q4 security risks?';
@@ -1127,7 +1126,7 @@ const ChatDemoScene: React.FC = () => {
       }}
     >
       <CopyCol
-        step="STEP 03 Â· ANSWERS"
+        step="STEP 03 · ANSWERS"
         title={
           <>
             Verified answers.
@@ -1170,19 +1169,19 @@ const ChatDemoScene: React.FC = () => {
 
                 {searching && (
                   <div style={{display: 'flex', alignItems: 'center', gap: 14, padding: '8px 4px'}}>
-                    <Img src={'/assets/logo.png'} style={{width: 28, height: 28, objectFit: 'contain'}} />
+                    <img src={'/assets/logo.png'} style={{width: 28, height: 28, objectFit: 'contain'}} />
                     <ShimmerText fontSize={20}>Searching verified document chunks...</ShimmerText>
                   </div>
                 )}
 
                 {frame >= 245 && (
                   <div style={{display: 'flex', alignItems: 'flex-start', gap: 16}}>
-                    <Img src={'/assets/logo.png'} style={{width: 30, height: 30, objectFit: 'contain', marginTop: 4}} />
+                    <img src={'/assets/logo.png'} style={{width: 30, height: 30, objectFit: 'contain', marginTop: 4}} />
                     <div style={{flex: 1}}>
                       <div style={{fontSize: 22, lineHeight: 1.55, color: '#e4e4e7'}}>
                         {answer.slice(0, streamLen)}
                         {streamLen < answer.length && (
-                          <span style={{color: GREEN_SOFT}}>â–Œ</span>
+                          <span style={{color: GREEN_SOFT}}>▌</span>
                         )}
                       </div>
 
@@ -1200,7 +1199,7 @@ const ChatDemoScene: React.FC = () => {
                               color: GREEN_SOFT,
                             }}
                           >
-                            [1] Q4_Security_Audit.pdf Â· Page 4 Â· 94%
+                            [1] Q4_Security_Audit.pdf · Page 4 · 94%
                           </div>
                           <div
                             style={{
@@ -1213,7 +1212,7 @@ const ChatDemoScene: React.FC = () => {
                               color: MUTED,
                             }}
                           >
-                            [2] Page 9 Â· 88%
+                            [2] Page 9 · 88%
                           </div>
                         </Reveal>
                       )}
@@ -1232,9 +1231,9 @@ const ChatDemoScene: React.FC = () => {
                             }}
                           >
                             <div style={{fontFamily: MONO, fontSize: 12, color: GREEN_SOFT, marginBottom: 6}}>
-                              SOURCE EXCERPT Â· PAGE 4
+                              SOURCE EXCERPT · PAGE 4
                             </div>
-                            â€œLegacy build runners retain long-lived API tokens without scheduled rotation, increasing exposure risk...â€
+                            “Legacy build runners retain long-lived API tokens without scheduled rotation, increasing exposure risk...”
                           </div>
                         </Reveal>
                       )}
@@ -1280,7 +1279,7 @@ const ChatDemoScene: React.FC = () => {
                     boxShadow: '0 0 22px rgba(0,185,30,0.45)',
                   }}
                 >
-                  â†‘
+                  ↑
                 </div>
               </div>
 
@@ -1297,7 +1296,7 @@ const ChatDemoScene: React.FC = () => {
   );
 };
 
-/* â”€â”€ Scene 7: Step 4 â€” Local Models (Ollama Grid) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ── Scene 7: Step 4 — Local Models (Ollama Grid) ─────────── */
 const ModelsDemoScene: React.FC = () => {
   const frame = useCurrentFrame();
   const models = [
@@ -1326,7 +1325,7 @@ const ModelsDemoScene: React.FC = () => {
       }}
     >
       <CopyCol
-        step="STEP 04 Â· MODELS"
+        step="STEP 04 · MODELS"
         title={
           <>
             Pick any
@@ -1345,7 +1344,7 @@ const ModelsDemoScene: React.FC = () => {
       <div style={{flex: 1, display: 'flex', justifyContent: 'center'}}>
         <Reveal delay={12} dur={20} x={-40} y={0} style={{width: '100%'}}>
           <BorderBeamCard width={1140} height={600} radius={22}>
-            <AppWindowBar title="Compute & Local LLM" badge="â— Ollama: Online" />
+            <AppWindowBar title="Compute & Local LLM" badge="● Ollama: Online" />
             <div style={{padding: '44px', fontFamily: INTER, position: 'relative', height: '100%'}}>
               <div style={{display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 22}}>
                 {models.map((m, i) => {
@@ -1377,7 +1376,7 @@ const ModelsDemoScene: React.FC = () => {
                           color: isSelected ? GREEN_SOFT : DIM,
                         }}
                       >
-                        {isSelected ? 'âœ“ ACTIVE MODEL' : 'READY LOCALLY'}
+                        {isSelected ? '✓ ACTIVE MODEL' : 'READY LOCALLY'}
                       </div>
                     </div>
                   );
@@ -1397,7 +1396,7 @@ const ModelsDemoScene: React.FC = () => {
   );
 };
 
-/* â”€â”€ Scene 8: Step 5 â€” Office Wi-Fi Sharing â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ── Scene 8: Step 5 — Office Wi-Fi Sharing ───────────────── */
 const ShareDemoScene: React.FC = () => {
   const frame = useCurrentFrame();
   const generated = frame >= 165;
@@ -1422,7 +1421,7 @@ const ShareDemoScene: React.FC = () => {
     {label: 'CHAT PERMISSION', value: 'Interactive (Allow Chatting)'},
     {label: 'PAST HISTORY', value: 'Clean Slate (Hidden)'},
     {label: 'SYNC MODE', value: 'Isolated Guest Thread'},
-    {label: 'PRIVACY POLICY', value: 'Confidential Â· Locked'},
+    {label: 'PRIVACY POLICY', value: 'Confidential · Locked'},
   ];
 
   return (
@@ -1435,7 +1434,7 @@ const ShareDemoScene: React.FC = () => {
       }}
     >
       <CopyCol
-        step="STEP 05 Â· SHARE"
+        step="STEP 05 · SHARE"
         title={
           <>
             Share across
@@ -1443,7 +1442,7 @@ const ShareDemoScene: React.FC = () => {
             <span style={greenText}>office Wi-Fi.</span>
           </>
         }
-        sub="Let teammates chat with your documents safely â€” without uploading to any cloud."
+        sub="Let teammates chat with your documents safely — without uploading to any cloud."
         points={[
           'View-only or live guest chat',
           'Host locks privacy policy',
@@ -1521,7 +1520,7 @@ const ShareDemoScene: React.FC = () => {
                         color: copied ? GREEN_SOFT : TEXT,
                       }}
                     >
-                      {copied ? 'Copied âœ“' : 'Copy'}
+                      {copied ? 'Copied ✓' : 'Copy'}
                     </div>
                   </div>
                 </Reveal>
@@ -1540,7 +1539,7 @@ const ShareDemoScene: React.FC = () => {
   );
 };
 
-/* â”€â”€ Scene 9: Proof Wall (21st.dev Glowing Cards) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ── Scene 9: Proof Wall (21st.dev Glowing Cards) ─────────── */
 const StatsScene: React.FC = () => {
   const frame = useCurrentFrame();
   const count = (to: number, start: number) =>
@@ -1601,7 +1600,7 @@ const StatsScene: React.FC = () => {
   );
 };
 
-/* â”€â”€ Scene 10: Grand Finale CTA â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ── Scene 10: Grand Finale CTA ───────────────────────────── */
 const CTAScene: React.FC = () => {
   const frame = useCurrentFrame();
   const cmd = 'pip install guard-rag && guard-rag';
@@ -1623,7 +1622,7 @@ const CTAScene: React.FC = () => {
       }}
     >
       <AbsoluteFill style={{opacity: 0.25}}>
-        <Img
+        <img
           src={'/assets/hero-gradient.jpg'}
           style={{width: '100%', height: '100%', objectFit: 'cover'}}
         />
@@ -1633,10 +1632,10 @@ const CTAScene: React.FC = () => {
         <div style={{display: 'flex', alignItems: 'center', gap: 26}}>
           <BorderBeamCard width={104} height={104} radius={28} speed={2.5}>
             <div style={{width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
-              <Img src={'/assets/logo.png'} style={{width: 66, height: 66, objectFit: 'contain'}} />
+              <img src={'/assets/logo.png'} style={{width: 66, height: 66, objectFit: 'contain'}} />
             </div>
           </BorderBeamCard>
-          <Img src={'/assets/wordmark.png'} style={{height: 70, width: 'auto', objectFit: 'contain'}} />
+          <img src={'/assets/wordmark.png'} style={{height: 70, width: 'auto', objectFit: 'contain'}} />
         </div>
       </Reveal>
 
@@ -1663,7 +1662,7 @@ const CTAScene: React.FC = () => {
             <span style={{color: GREEN}}>$</span>
             <span style={{color: TEXT, minWidth: 800, textAlign: 'left'}}>
               {cmd.slice(0, typedLen)}
-              <span style={{color: GREEN_SOFT, opacity: cursorOn ? 1 : 0}}>â–Œ</span>
+              <span style={{color: GREEN_SOFT, opacity: cursorOn ? 1 : 0}}>▌</span>
             </span>
           </div>
         </BorderBeamCard>
@@ -1671,14 +1670,14 @@ const CTAScene: React.FC = () => {
 
       <Reveal delay={165} dur={18} y={10} style={{position: 'relative', zIndex: 2}}>
         <div style={{fontFamily: MONO, fontSize: 24, color: MUTED, fontWeight: 500}}>
-          github.com/sowmiyan-s &nbsp;Â·&nbsp; sowmiyan.me
+          github.com/sowmiyan-s &nbsp;·&nbsp; sowmiyan.me
         </div>
       </Reveal>
     </AbsoluteFill>
   );
 };
 
-/* â”€â”€ Master 1-Minute Launch Film â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ── Master 1-Minute Launch Film ──────────────────────────── */
 export const GuardRAGPromo: React.FC = () => {
   const t = linearTiming({durationInFrames: T_DUR});
   return (
@@ -1738,4 +1737,3 @@ export const GuardRAGPromo: React.FC = () => {
     </AbsoluteFill>
   );
 };
-
