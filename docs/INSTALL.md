@@ -20,10 +20,10 @@ cd GUARD-RAG
 pip install .
 ```
 
-Or with dependencies:
+Or with optional extras (`hf` for PyTorch/HuggingFace embeddings, `server` for Gunicorn on Linux/macOS, `dev` for testing & linting):
 
 ```bash
-pip install -e .[all]
+pip install -e .[dev]
 ```
 
 ### Requirements
@@ -32,17 +32,36 @@ pip install -e .[all]
 - Ollama (for local LLM execution)
 
 **Core dependencies:**
-- langchain
-- langchain-core
-- langchain-community
-- langchain-ollama
-- langchain-huggingface
-- sentence-transformers
-- pypdf
-- docx2txt
-- python-dotenv
-- nest_asyncio
-- faiss-cpu
+- fastapi, uvicorn[standard], python-multipart, pydantic
+- langchain, langchain-core, langchain-community, langchain-text-splitters, langchain-ollama, langchain-classic
+- fastembed, faiss-cpu
+- pypdf, docx2txt, openpyxl, python-pptx, beautifulsoup4
+- python-dotenv, nest_asyncio, rich
+
+**Optional `[hf]` dependencies:**
+- langchain-huggingface, sentence-transformers, transformers, torch
+
+### True Air-Gapped Setup (First-Run Caching)
+
+On a brand-new machine with an empty cache, `FastEmbed` downloads `BAAI/bge-small-en-v1.5` once on first use. To run 100% air-gapped with zero downloads after setup, pre-cache **both** your chat model and embedding model while online:
+
+```bash
+ollama pull gemma3:1b
+ollama pull nomic-embed-text
+```
+
+Then set `GUARDRAG_EMBEDDING_PROVIDER=ollama` so GuardRAG uses Ollama for both embeddings and chat.
+
+### Environment Variables
+
+| Variable | Default | Description |
+| :--- | :--- | :--- |
+| `OLLAMA_HOST` | `http://localhost:11434` | Ollama server endpoint URL |
+| `GUARDRAG_DATA_DIR` | `~/.guardrag` (or `./.guardrag_storage`) | Persistent storage directory for FAISS indices, SQLite DB, and policies |
+| `GUARDRAG_EMBEDDING_PROVIDER` | `fastembed` | Embedding backend (`fastembed` or `ollama`) |
+| `GUARDRAG_EMBEDDING_MODEL` | `nomic-embed-text` | Embedding model name when using `ollama` |
+| `GUARDRAG_CACHE_CAPACITY` | `30` | Max in-memory cached RAG chains |
+| `GUARDRAG_API_KEY` | *(unset)* | Optional bearer / `X-API-Key` secret (currently enforced on `/api/upload`) |
 
 ## Usage
 
@@ -73,7 +92,7 @@ guard-rag --pdf /path/to/document.pdf
 guard-rag --help
 ```
 
-- `--pdf PATH` (optional): Path to document file (PDF, TXT, DOCX, MD, CSV, JSON, LOG, PY). If omitted, launches web UI.
+- `--pdf PATH` (optional): Path to document file or folder (PDF, XLSX, XLS, PPTX, DOCX, DOC, HTML, HTM, TXT, MD, CSV, JSON, LOG, PY). If omitted, launches web UI.
 - `--model MODEL` (default: gemma3:1b): Ollama model name (e.g., llama3.1, mistral, deepseek-r1)
 - `--ollama-host URL` (default: http://localhost:11434): Ollama server URL
 - `--chunk-size INT` (default: 1000): Document chunk size for processing

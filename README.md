@@ -22,7 +22,7 @@
 [![Hybrid Retrieval](https://img.shields.io/badge/Search-BM25%20%2B%20Dense%20RRF-blueviolet?style=for-the-badge&logo=search&logoColor=white)](#-hybrid-retrieval-engine-bm25--dense-rrf)
 [![Offline Certified](https://img.shields.io/badge/Deployment-100%25%20Offline%20%26%20Air--Gapped-success?style=for-the-badge&logo=shield&logoColor=white)](#-why-guardrag)
 [![License: MIT](https://img.shields.io/badge/License-MIT-00b91e?style=for-the-badge)](https://github.com/sowmiyan-s/GUARD-RAG/blob/main/LICENSE)
-[![Tests Passing](https://img.shields.io/badge/Tests-83%20Passing-00b91e?style=for-the-badge&logo=pytest&logoColor=white)](https://github.com/sowmiyan-s/GUARD-RAG/tree/main/tests)
+[![Tests Passing](https://img.shields.io/badge/Tests-84%20Passing-00b91e?style=for-the-badge&logo=pytest&logoColor=white)](https://github.com/sowmiyan-s/GUARD-RAG/tree/main/tests)
 [![Docker Ready](https://img.shields.io/badge/Docker-Multi--Stage%20Ready-2496ED?style=for-the-badge&logo=docker&logoColor=white)](https://github.com/sowmiyan-s/GUARD-RAG/blob/main/Dockerfile)
 
 <br/>

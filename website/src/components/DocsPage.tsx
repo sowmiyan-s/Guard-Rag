@@ -17,28 +17,28 @@ const CodeBlock: React.FC<{
   copy: (id: string, text: string) => void;
   copiedId: string | null;
 }> = ({ id, title, code, copy, copiedId }) => (
-  <div className="my-6 w-full overflow-hidden border border-zinc-200 bg-zinc-50 dark:border-white/[0.1] dark:bg-[#090a0e]">
-    <div className="flex items-center justify-between border-b border-zinc-200 bg-zinc-100 px-4 py-2.5 dark:border-white/[0.08] dark:bg-[#0c0d12]">
-      <span className="font-mono text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+  <div className="my-6 w-full overflow-hidden rounded-xl border border-white/[0.1] bg-[#090a0e]">
+    <div className="flex items-center justify-between border-b border-white/[0.08] bg-[#0c0d12] px-4 py-2.5">
+      <span className="font-mono text-xs font-semibold uppercase tracking-wider text-zinc-400">
         {title ?? 'bash'}
       </span>
       <button
         type="button"
         onClick={() => copy(id, code)}
-        className="border border-zinc-300 bg-white px-3 py-1 font-mono text-xs font-semibold text-zinc-700 transition-colors hover:border-[#00b91e]/50 hover:text-zinc-950 dark:border-white/[0.12] dark:bg-white/[0.04] dark:text-zinc-200 dark:hover:text-white"
+        className="rounded-lg border border-white/[0.12] bg-white/[0.04] px-3 py-1 font-mono text-xs font-semibold text-zinc-200 transition-colors hover:border-[#00b91e]/50 hover:text-white"
       >
-        {copiedId === id ? <span className="text-[#009918] dark:text-[#00b91e]">Copied!</span> : 'Copy'}
+        {copiedId === id ? <span className="text-[#4ade80]">Copied!</span> : 'Copy'}
       </button>
     </div>
-    <pre className="overflow-x-auto p-5 font-mono text-sm leading-7 text-zinc-800 dark:text-zinc-200">
+    <pre className="overflow-x-auto p-5 font-mono text-sm leading-7 text-zinc-200">
       <code>{code}</code>
     </pre>
   </div>
 );
 
 const Callout: React.FC<{ label: string; children: React.ReactNode }> = ({ label, children }) => (
-  <div className="my-6 w-full border-l-2 border-[#00b91e] bg-[#00b91e]/[0.06] px-6 py-5 text-sm sm:text-base leading-relaxed text-zinc-700 dark:bg-[#00b91e]/[0.04] dark:text-zinc-300">
-    <div className="mb-1.5 font-mono text-xs font-bold uppercase tracking-wider text-[#009918] dark:text-[#00b91e]">
+  <div className="my-6 w-full rounded-r-xl border-l-2 border-[#00b91e] bg-[#00b91e]/[0.05] px-6 py-5 text-sm sm:text-base leading-relaxed text-zinc-300">
+    <div className="mb-1.5 font-mono text-xs font-bold uppercase tracking-wider text-[#4ade80]">
       {label}
     </div>
     {children}
@@ -202,6 +202,9 @@ export const DOC_SECTIONS: DocSection[] = [
       { id: 'step-1', label: '1. Install GuardRAG' },
       { id: 'step-2', label: '2. Start Local Model' },
       { id: 'hardware', label: 'Hardware Requirements' },
+      { id: 'air-gapped', label: 'Air-Gapped Pre-Caching' },
+      { id: 'env-vars', label: 'Environment Variables' },
+      { id: 'troubleshooting', label: 'Troubleshooting' },
     ],
     render: (copy, copiedId) => (
       <div className="space-y-10 text-base leading-relaxed text-zinc-300">
@@ -242,6 +245,74 @@ ollama pull mistral`}
           <Callout label="No GPU Required">
             Document vectorization runs locally on CPU using SIMD-accelerated FastEmbed ONNX (~60 MB RAM). No expensive GPU or CUDA setup is needed.
           </Callout>
+        </div>
+
+        <div id="air-gapped" className="scroll-mt-24">
+          <h3 className="text-xl font-semibold text-white">True Air-Gapped Pre-Caching</h3>
+          <p className="mt-2 text-sm text-zinc-400">
+            On a brand-new machine with an empty cache, <code className="font-mono text-zinc-200">FastEmbed</code> downloads <code className="font-mono text-zinc-200">BAAI/bge-small-en-v1.5</code> once on first run. To stay completely offline from day one, pre-pull both models while online and switch embeddings to Ollama:
+          </p>
+          <CodeBlock
+            id="airgap-cache"
+            title="Terminal"
+            code={`ollama pull gemma3:1b
+ollama pull nomic-embed-text
+# Then set:
+GUARDRAG_EMBEDDING_PROVIDER=ollama`}
+            copy={copy}
+            copiedId={copiedId}
+          />
+        </div>
+
+        <div id="env-vars" className="scroll-mt-24">
+          <h3 className="mb-4 text-xl font-semibold text-white">Environment Variables</h3>
+          <div className="overflow-x-auto rounded-xl border border-white/[0.08]">
+            <table className="w-full min-w-[560px] text-left text-sm">
+              <thead className="border-b border-white/[0.08] bg-[#0c0d12] font-mono text-xs uppercase tracking-wider text-zinc-400">
+                <tr>
+                  <th className="px-4 py-3">Variable</th>
+                  <th className="px-4 py-3">Default</th>
+                  <th className="px-4 py-3">Purpose</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-white/[0.06] text-zinc-300">
+                <tr>
+                  <td className="px-4 py-3 font-mono text-[#4ade80]">OLLAMA_HOST</td>
+                  <td className="px-4 py-3 font-mono text-zinc-400">http://localhost:11434</td>
+                  <td className="px-4 py-3">Ollama daemon URL</td>
+                </tr>
+                <tr>
+                  <td className="px-4 py-3 font-mono text-[#4ade80]">GUARDRAG_DATA_DIR</td>
+                  <td className="px-4 py-3 font-mono text-zinc-400">~/.guardrag</td>
+                  <td className="px-4 py-3">Storage for FAISS indices, SQLite DB &amp; policies</td>
+                </tr>
+                <tr>
+                  <td className="px-4 py-3 font-mono text-[#4ade80]">GUARDRAG_EMBEDDING_PROVIDER</td>
+                  <td className="px-4 py-3 font-mono text-zinc-400">fastembed</td>
+                  <td className="px-4 py-3">Embedding backend (<code className="font-mono">fastembed</code> or <code className="font-mono">ollama</code>)</td>
+                </tr>
+                <tr>
+                  <td className="px-4 py-3 font-mono text-[#4ade80]">GUARDRAG_EMBEDDING_MODEL</td>
+                  <td className="px-4 py-3 font-mono text-zinc-400">nomic-embed-text</td>
+                  <td className="px-4 py-3">Ollama embedding model name</td>
+                </tr>
+                <tr>
+                  <td className="px-4 py-3 font-mono text-[#4ade80]">GUARDRAG_API_KEY</td>
+                  <td className="px-4 py-3 font-mono text-zinc-400">(unset)</td>
+                  <td className="px-4 py-3">Optional API key (currently enforced on <code className="font-mono">/api/upload</code>)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="troubleshooting" className="scroll-mt-24">
+          <h3 className="mb-3 text-xl font-semibold text-white">Quick Troubleshooting</h3>
+          <ul className="space-y-2.5 text-sm text-zinc-400">
+            <li><strong className="text-white">Ollama offline:</strong> Run <code className="font-mono text-zinc-200">ollama serve</code> or verify <code className="font-mono text-zinc-200">OLLAMA_HOST</code> points to your running instance.</li>
+            <li><strong className="text-white">Windows DLL / WinError 126:</strong> Install the Microsoft Visual C++ Redistributable (<code className="font-mono text-zinc-200">vc_redist.x64.exe</code>) and restart your terminal.</li>
+            <li><strong className="text-white">LAN guests cannot connect:</strong> Allow TCP port <code className="font-mono text-zinc-200">8000</code> through your local firewall on Private/Office Wi-Fi.</li>
+          </ul>
         </div>
       </div>
     ),

@@ -82,7 +82,7 @@ def display_banner(mode="CLI", version=None):
             import guardrag
             version = guardrag.__version__
         except Exception:
-            version = "1.2.6"
+            version = "1.3.3"
     # Big Project Name
     title = Text("GUARD - RAG", style="bold white")
     # Small Description
