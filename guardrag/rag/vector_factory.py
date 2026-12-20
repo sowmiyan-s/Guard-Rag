@@ -5,7 +5,6 @@ Supports Local FAISS (default), Qdrant, and Chroma databases.
 
 import os
 from typing import List, Any, Dict, Optional
-from pathlib import Path
 from langchain_core.documents import Document
 
 class BaseVectorStore:

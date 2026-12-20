@@ -6,7 +6,6 @@ import hashlib
 import math
 import os
 import re
-import time
 import warnings
 from collections import Counter
 from pathlib import Path
@@ -196,6 +195,10 @@ def build_rag_chain(
                 for chunk in iter(lambda: f.read(8192), b""):
                     hasher.update(chunk)
     redact_suffix = "_Redacted" if redact_pii else "_Raw"
+    if manual_redactions:
+        norm_rules = ",".join(sorted({w.strip().lower() for w in manual_redactions if w and w.strip()}))
+        if norm_rules:
+            redact_suffix += f"_M{hashlib.md5(norm_rules.encode('utf-8')).hexdigest()[:8]}"
     db_id = f"{hasher.hexdigest()}_{chunk_size}_{chunk_overlap}{redact_suffix}_Offline"
     persist_dir = str(storage_path / db_id)
     
@@ -269,7 +272,7 @@ def build_rag_chain(
                                     slide_texts.append(shape.text.strip())
                             if slide_texts:
                                 content = f"Slide {slide_idx + 1}:\n" + "\n".join(slide_texts)
-                                loaded_docs.append(Document(page_content=content, metadata={"page": slide_idx + 1}))
+                                loaded_docs.append(Document(page_content=content, metadata={"page": slide_idx}))
                     except ImportError as err:
                         raise ImportError("The 'python-pptx' package is required for PPTX files. Run 'pip install python-pptx'.") from err
                 elif ext in [".html", ".htm"]:
@@ -317,7 +320,7 @@ def build_rag_chain(
                 doc.page_content, mapping = redact_and_map(doc.page_content, redact_names=True, existing_map=mapping)
         if manual_redactions:
             import re
-            print(f"Applying custom manual redactions to document contents...")
+            print("Applying custom manual redactions to document contents...")
             for doc in docs:
                 for word in manual_redactions:
                     if not word:
@@ -367,8 +370,9 @@ def build_rag_chain(
 def _get_llm(model: str, ollama_host: str, temperature: float = 0.0):
     """Initialize the LLM based on ollama_host (supports Ollama and OpenAI-compatible endpoints)."""
     host_lower = ollama_host.lower()
+    is_local_host = ("localhost" in host_lower or "127.0.0.1" in host_lower)
     is_openai_style = any(x in host_lower for x in ["api.openai.com", "api.groq.com", "openrouter.ai", "api.anthropic.com", "api.cohere.ai"])
-    is_cloud_model = any(x in model.lower() for x in ["gpt-", "claude-", "gemini-", "command-r", "meta-llama"])
+    is_cloud_model = (not is_local_host) and any(x in model.lower() for x in ["gpt-", "claude-", "gemini-", "command-r", "meta-llama"])
     
     if is_openai_style or is_cloud_model:
         from langchain_openai import ChatOpenAI
@@ -570,8 +574,11 @@ def _build_chain_from_vectorstore(
     # Adjust context size (k) based on whether we are using a local or cloud LLM
     # to avoid context window overflow on small local models.
     host_lower = ollama_host.lower()
-    is_cloud = any(x in host_lower for x in ["api.openai.com", "api.groq.com", "openrouter.ai", "api.anthropic.com", "api.cohere.ai"]) or \
-               any(x in model.lower() for x in ["gpt-", "claude-", "gemini-", "command-r", "meta-llama"])
+    is_local_host = ("localhost" in host_lower or "127.0.0.1" in host_lower)
+    is_cloud = (not is_local_host) and (
+        any(x in host_lower for x in ["api.openai.com", "api.groq.com", "openrouter.ai", "api.anthropic.com", "api.cohere.ai"]) or
+        any(x in model.lower() for x in ["gpt-", "claude-", "gemini-", "command-r", "meta-llama"])
+    )
     
     k = 8 if is_cloud else 4
     if bm25_index:

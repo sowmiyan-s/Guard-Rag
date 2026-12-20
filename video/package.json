@@ -1,0 +1,26 @@
+{
+  "name": "guardrag-promo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "render": "remotion render src/index.ts GuardRAGPromo out/guardrag-promo.mp4 --crf=16",
+    "still": "remotion still src/index.ts GuardRAGPromo out/still.png --frame=300",
+    "render:grand": "remotion render src/index.ts GuardRAGGrand out/guardrag-grand.mp4 --crf=16",
+    "still:grand": "remotion still src/index.ts GuardRAGGrand out/grand-still.png --frame=1850"
+  },
+  "dependencies": {
+    "@remotion/cli": "^4.0.550",
+    "@remotion/player": "^4.0.550",
+    "@remotion/transitions": "4.0.550",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "remotion": "^4.0.550"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "typescript": "^5.7.2"
+  }
+}

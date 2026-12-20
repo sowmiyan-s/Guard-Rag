@@ -28,7 +28,7 @@ GET  /                    → serve frontend index.html
 
 import asyncio
 import anyio.to_thread
-import hashlib
+from contextlib import asynccontextmanager
 import json
 import os
 import tempfile
@@ -93,7 +93,7 @@ from guardrag.utils.ollama import (
     start_ollama_server,
     stop_ollama_server,
 )
-from guardrag.utils.redactor import redact_text, rehydrate_text
+from guardrag.utils.redactor import rehydrate_text
 from guardrag.utils.safety import (
     check_input_safety,
     check_output_safety,
@@ -111,22 +111,8 @@ try:
 except Exception:
     _API_VERSION = "1.3.3"
 
-app = FastAPI(
-    title="Guardrails Local RAG Bot",
-    description="Privacy-first, fully offline AI document assistant secured by tiered safety guardrails.",
-    version=_API_VERSION,
-)
-
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
-
-@app.on_event("startup")
-async def on_app_startup():
+@asynccontextmanager
+async def _lifespan(_app: FastAPI):
     """On application startup, verify local Ollama status and auto-launch if installed."""
     try:
         is_running = await asyncio.to_thread(is_ollama_running, SERVER_OLLAMA_HOST, 0.5)
@@ -137,6 +123,22 @@ async def on_app_startup():
                 asyncio.create_task(asyncio.to_thread(start_ollama_server))
     except Exception as e:
         print(f"Ollama auto-startup notice: {e}")
+    yield
+
+app = FastAPI(
+    title="Guardrails Local RAG Bot",
+    description="Privacy-first, fully offline AI document assistant secured by tiered safety guardrails.",
+    version=_API_VERSION,
+    lifespan=_lifespan,
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 FRONTEND_DIR = Path(__file__).parent / "frontend"
 FAISS_STORAGE = db.get_data_dir()
@@ -424,7 +426,6 @@ def _clean_single_question(item) -> str:
     return s.strip('"\'')
 
 def parse_questions_from_response(text: str) -> list[str]:
-    import re
     text = text.strip()
     # Find the first '[' and last ']'
     start = text.find('[')
@@ -576,7 +577,7 @@ async def upload_documents(
     if not files:
         raise HTTPException(status_code=400, detail="No files provided.")
 
-    allowed_ext = {".pdf", ".txt", ".doc", ".docx", ".md", ".json", ".csv", ".log", ".py"}
+    allowed_ext = {".pdf", ".txt", ".doc", ".docx", ".xlsx", ".xls", ".pptx", ".html", ".htm", ".md", ".json", ".csv", ".log", ".py"}
     temp_paths = []
     file_names = []
 
@@ -769,7 +770,19 @@ async def get_session_messages(session_id: str):
     actual_session_id = session_id
     share_link = db.get_share_link(session_id)
     if share_link:
+        if not share_link.get("show_history", True):
+            return {"messages": []}
         actual_session_id = share_link["parent_session_id"]
+    else:
+        client_sess = db.get_client_session(session_id)
+        if client_sess:
+            sl = db.get_share_link(client_sess["share_id"])
+            if not sl:
+                raise HTTPException(status_code=403, detail="Share link has been revoked or expired.")
+            if sl.get("sync"):
+                actual_session_id = sl["parent_session_id"]
+                if not sl.get("show_history", True):
+                    return {"messages": []}
         
     session = db.get_session(actual_session_id)
     if not session:
@@ -780,23 +793,19 @@ async def get_session_messages(session_id: str):
 @app.delete("/api/sessions/{session_id}")
 async def delete_session_endpoint(session_id: str):
     """Delete an entire session, clearing its stored messages and state."""
-    actual_session_id = session_id
-    share_link = db.get_share_link(session_id)
-    if share_link:
-        actual_session_id = share_link["parent_session_id"]
-        
-    db.delete_session(actual_session_id)
-    return {"deleted": True, "session_id": actual_session_id}
+    if db.get_share_link(session_id) or db.get_client_session(session_id):
+        raise HTTPException(status_code=403, detail="Shared guest sessions cannot delete the host session.")
+
+    db.delete_session(session_id)
+    return {"deleted": True, "session_id": session_id}
 
 @app.delete("/api/sessions/{session_id}/messages/{message_index}")
 async def delete_session_message_endpoint(session_id: str, message_index: int):
     """Delete an individual chat message by index from session history."""
-    actual_session_id = session_id
-    share_link = db.get_share_link(session_id)
-    if share_link:
-        actual_session_id = share_link["parent_session_id"]
-        
-    session = db.get_session(actual_session_id)
+    if db.get_share_link(session_id) or db.get_client_session(session_id):
+        raise HTTPException(status_code=403, detail="Shared guest sessions cannot modify host messages.")
+
+    session = db.get_session(session_id)
     if not session:
         raise HTTPException(status_code=404, detail="Session not found.")
         
@@ -812,13 +821,22 @@ async def delete_session_message_endpoint(session_id: str, message_index: int):
 import socket
 @app.get("/api/share/network-info")
 async def get_network_info():
+    ip = "127.0.0.1"
     try:
         s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         s.connect(("8.8.8.8", 80))
         ip = s.getsockname()[0]
         s.close()
     except Exception:
-        ip = "127.0.0.1"
+        # Air-gapped fallback: inspect local host interfaces for a non-loopback IPv4 address
+        try:
+            for info in socket.getaddrinfo(socket.gethostname(), None, socket.AF_INET):
+                candidate = info[4][0]
+                if candidate and not candidate.startswith("127.") and not candidate.startswith("169.254."):
+                    ip = candidate
+                    break
+        except Exception:
+            ip = "127.0.0.1"
     return {"local_ip": ip, "port": 8000}
 
 @app.post("/api/storage/delete")
@@ -967,6 +985,7 @@ async def chat_stream(req: ChatRequest):
     
     # Check if this is a direct share link token
     share_link = db.get_share_link(req.session_id)
+    client_sess = None
     if share_link:
         if share_link.get("sync"):
             actual_session_id = share_link["parent_session_id"]
@@ -978,12 +997,13 @@ async def chat_stream(req: ChatRequest):
         client_sess = db.get_client_session(req.session_id)
         if client_sess:
             sl = db.get_share_link(client_sess["share_id"])
-            if sl:
-                is_read_only = sl.get("read_only", False)
-                if sl.get("min_confidence"):
-                    min_confidence = max(min_confidence, float(sl.get("min_confidence", 0.0)))
-                if sl.get("sync"):
-                    actual_session_id = sl["parent_session_id"]
+            if not sl:
+                raise HTTPException(status_code=403, detail="Share link has been revoked or expired.")
+            is_read_only = sl.get("read_only", False)
+            if sl.get("min_confidence"):
+                min_confidence = max(min_confidence, float(sl.get("min_confidence", 0.0)))
+            if sl.get("sync"):
+                actual_session_id = sl["parent_session_id"]
         
     session = db.get_session(actual_session_id) if actual_session_id else None
     if not session or not session.get("db_id"):
@@ -992,19 +1012,28 @@ async def chat_stream(req: ChatRequest):
     if is_read_only or session.get("read_only", False):
         raise HTTPException(status_code=403, detail="This session is read-only. You cannot send messages.")
 
-    # Enforce host privacy controls
+    # Enforce host privacy controls: guests cannot override sensitivity, guardrails, custom rules, or system prompt
+    is_guest = bool(share_link or client_sess)
     if share_link:
         effective_sensitivity = share_link.get("sensitivity_level") or session.get("sensitivity_level", "Internal")
+        effective_enable_guardrails = session.get("enable_guardrails", True)
+        effective_custom_rules = session.get("custom_rules", [])
     elif client_sess:
         c_sl = db.get_share_link(client_sess["share_id"])
         effective_sensitivity = (c_sl.get("sensitivity_level") if c_sl else None) or session.get("sensitivity_level", "Internal")
+        effective_enable_guardrails = session.get("enable_guardrails", True)
+        effective_custom_rules = session.get("custom_rules", [])
     else:
         effective_sensitivity = req.sensitivity_level
+        effective_enable_guardrails = req.enable_guardrails
+        effective_custom_rules = req.custom_rules or []
         session["sensitivity_level"] = effective_sensitivity
-        session["enable_guardrails"] = req.enable_guardrails
+        session["enable_guardrails"] = effective_enable_guardrails
         if req.custom_rules:
-            session["custom_rules"] = req.custom_rules
+            session["custom_rules"] = effective_custom_rules
     req.sensitivity_level = effective_sensitivity
+    req.enable_guardrails = effective_enable_guardrails
+    req.custom_rules = effective_custom_rules
 
     effective_model = req.model.strip() if req.model and req.model.strip() else session.get("model", "gemma3:1b")
     requested_host = req.resolved_host()
@@ -1054,8 +1083,11 @@ async def chat_stream(req: ChatRequest):
         )
 
     host_lower = requested_host.lower()
-    is_cloud = any(x in host_lower for x in ["api.openai.com", "api.groq.com", "openrouter.ai", "api.anthropic.com", "api.cohere.ai"]) or \
-               any(x in effective_model.lower() for x in ["gpt-", "claude-", "gemini-", "command-r", "meta-llama"])
+    is_local_host = ("localhost" in host_lower or "127.0.0.1" in host_lower)
+    is_cloud = (not is_local_host) and (
+        any(x in host_lower for x in ["api.openai.com", "api.groq.com", "openrouter.ai", "api.anthropic.com", "api.cohere.ai"]) or
+        any(x in effective_model.lower() for x in ["gpt-", "claude-", "gemini-", "command-r", "meta-llama"])
+    )
     k = 8 if is_cloud else 4
 
     docs = await asyncio.to_thread(vectorstore.similarity_search, question, k)
@@ -1079,7 +1111,7 @@ async def chat_stream(req: ChatRequest):
 
     docs = relevant_docs
 
-    system_prompt = req.system_prompt or session.get("system_prompt")
+    system_prompt = session.get("system_prompt") if is_guest else (req.system_prompt or session.get("system_prompt"))
     if not system_prompt:
         system_prompt = (
             "You are GuardRAG, a strict document-only assistant.\n"
@@ -1151,7 +1183,7 @@ async def chat_stream(req: ChatRequest):
                         break
                     elif res:
                         yield f"event: token\ndata: {json.dumps({'token': res})}\n\n"
-        except Exception as err:
+        except Exception:
             try:
                 res = await asyncio.to_thread(llm.invoke, lc_messages)
                 tok = res.content if hasattr(res, "content") else str(res)
@@ -1221,6 +1253,7 @@ async def chat(req: ChatRequest):
     
     # Check if this is a direct share link token
     share_link = db.get_share_link(req.session_id)
+    client_sess = None
     if share_link:
         if share_link.get("sync"):
             actual_session_id = share_link["parent_session_id"]
@@ -1232,12 +1265,13 @@ async def chat(req: ChatRequest):
         client_sess = db.get_client_session(req.session_id)
         if client_sess:
             sl = db.get_share_link(client_sess["share_id"])
-            if sl:
-                is_read_only = sl.get("read_only", False)
-                if sl.get("min_confidence"):
-                    min_confidence = max(min_confidence, float(sl.get("min_confidence", 0.0)))
-                if sl.get("sync"):
-                    actual_session_id = sl["parent_session_id"]
+            if not sl:
+                raise HTTPException(status_code=403, detail="Share link has been revoked or expired.")
+            is_read_only = sl.get("read_only", False)
+            if sl.get("min_confidence"):
+                min_confidence = max(min_confidence, float(sl.get("min_confidence", 0.0)))
+            if sl.get("sync"):
+                actual_session_id = sl["parent_session_id"]
         
     session = db.get_session(actual_session_id) if actual_session_id else None
     if not session or not session.get("db_id"):
@@ -1246,19 +1280,29 @@ async def chat(req: ChatRequest):
     if is_read_only or session.get("read_only", False):
         raise HTTPException(status_code=403, detail="This session is read-only. You cannot send messages.")
 
-    # Enforce host privacy controls: guests cannot change host privacy/guardrail levels
+    # Enforce host privacy controls: guests cannot change host privacy/guardrail levels or prompt
+    is_guest = bool(share_link or client_sess)
     if share_link:
         effective_sensitivity = share_link.get("sensitivity_level") or session.get("sensitivity_level", "Internal")
+        effective_enable_guardrails = session.get("enable_guardrails", True)
+        effective_custom_rules = session.get("custom_rules", [])
     elif client_sess:
         c_sl = db.get_share_link(client_sess["share_id"])
         effective_sensitivity = (c_sl.get("sensitivity_level") if c_sl else None) or session.get("sensitivity_level", "Internal")
+        effective_enable_guardrails = session.get("enable_guardrails", True)
+        effective_custom_rules = session.get("custom_rules", [])
     else:
         effective_sensitivity = req.sensitivity_level
+        effective_enable_guardrails = req.enable_guardrails
+        effective_custom_rules = req.custom_rules or []
         session["sensitivity_level"] = effective_sensitivity
-        session["enable_guardrails"] = req.enable_guardrails
+        session["enable_guardrails"] = effective_enable_guardrails
         if req.custom_rules:
-            session["custom_rules"] = req.custom_rules
+            session["custom_rules"] = effective_custom_rules
     req.sensitivity_level = effective_sensitivity
+    req.enable_guardrails = effective_enable_guardrails
+    req.custom_rules = effective_custom_rules
+    effective_system_prompt = session.get("system_prompt", "") if is_guest else (req.system_prompt or "")
 
     # Fallback to session model or default if client sent empty string
     effective_model = req.model.strip() if req.model and req.model.strip() else session.get("model", "gemma3:1b")
@@ -1270,16 +1314,17 @@ async def chat(req: ChatRequest):
     if (not rag_chain or
         effective_model != session.get("model") or 
         requested_host != session.get("ollama_host", SERVER_OLLAMA_HOST) or 
-        req.system_prompt != session.get("system_prompt", "")):
+        effective_system_prompt != session.get("system_prompt", "")):
         try:
             rag_chain = await asyncio.to_thread(
-                load_stored_rag_chain, session["db_id"], effective_model, requested_host, system_prompt=req.system_prompt
+                load_stored_rag_chain, session["db_id"], effective_model, requested_host, system_prompt=effective_system_prompt
             )
             _rag_chains.put(actual_session_id, rag_chain)
-            session["model"] = effective_model
-            session["ollama_host"] = requested_host
-            session["system_prompt"] = req.system_prompt
-            _update_db_session(session)
+            if not is_guest:
+                session["model"] = effective_model
+                session["ollama_host"] = requested_host
+                session["system_prompt"] = effective_system_prompt
+                _update_db_session(session)
         except Exception as e:
             raise HTTPException(
                 status_code=500,
@@ -1318,7 +1363,7 @@ async def chat(req: ChatRequest):
                     mapping_path.write_text(json.dumps(mapping, indent=2, ensure_ascii=False), encoding="utf-8")
                 except Exception:
                     pass
-        add_audit_log("redaction", f"Redacted user query before LLM processing.")
+        add_audit_log("redaction", "Redacted user query before LLM processing.")
 
     # Build chat history using redacted inputs/outputs from session
     history = []
@@ -1454,6 +1499,8 @@ async def chat(req: ChatRequest):
 
 @app.post("/api/clear")
 async def clear_chat(req: ClearRequest):
+    if db.get_share_link(req.session_id) or db.get_client_session(req.session_id):
+        raise HTTPException(status_code=403, detail="Shared guest sessions cannot clear the host conversation.")
     session = db.get_session(req.session_id)
     if session:
         session["messages"] = []
@@ -1574,10 +1621,9 @@ async def resolve_share_link(
         client_session_id = client_id if (client_id and client_id.startswith("client_sync_")) else f"client_sync_{uuid.uuid4().hex[:8]}"
         db.register_client_session(client_session_id, share_id, link["parent_session_id"], client_ip, user_agent)
         return {
-            "session_id": link["parent_session_id"],
+            "session_id": client_session_id,
             "client_session_id": client_session_id,
             "share_id": share_id,
-            "parent_session_id": link["parent_session_id"],
             "db_id": parent_session["db_id"],
             "files": parent_session["files"],
             "model": parent_session["model"],
@@ -1587,7 +1633,7 @@ async def resolve_share_link(
             "min_confidence": link["min_confidence"],
             "name": link["name"],
             "sensitivity_level": shared_sensitivity,
-            "messages": parent_session["messages"]
+            "messages": messages
         }
     else:
         # Isolated thread per client device

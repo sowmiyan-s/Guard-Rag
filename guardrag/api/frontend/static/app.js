@@ -2636,13 +2636,14 @@ async function refreshAuditLogs() {
       const entry = document.createElement('div');
       entry.className = 'audit-log-entry';
       
+      const logType = log.event_type || log.type || 'info';
       let color = 'var(--text-secondary)';
-      if (log.type === 'safety_alert') color = 'var(--danger)';
-      else if (log.type === 'retrieval') color = 'var(--success)';
-      else if (log.type === 'system') color = 'var(--info)';
+      if (logType === 'safety_alert') color = 'var(--danger)';
+      else if (logType === 'retrieval') color = 'var(--success)';
+      else if (logType === 'system') color = 'var(--info)';
 
       const timeStr = log.timestamp ? log.timestamp.split('T')[1]?.substring(0, 8) || '' : '';
-      entry.innerHTML = `<span style="color:var(--text-muted);">[${timeStr}]</span> <span style="color:${color}; font-weight:bold;">${log.type.toUpperCase()}</span> ${escapeHtml(log.message)}`;
+      entry.innerHTML = `<span style="color:var(--text-muted);">[${timeStr}]</span> <span style="color:${color}; font-weight:bold;">${escapeHtml(logType.toUpperCase())}</span> ${escapeHtml(log.message)}`;
       container.appendChild(entry);
     });
   } catch (e) {
@@ -3063,6 +3064,19 @@ async function loadActiveShareLinks() {
       container.innerHTML = '<div style="font-size:0.8rem; color:var(--text-muted); padding:1rem; text-align:center;">No active share links generated yet.</div>';
       return;
     }
+    // Resolve actual LAN network address if accessed via localhost
+    let hostAddress = window.location.host;
+    if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+      try {
+        const netInfo = await apiFetch('/api/share/network-info');
+        if (netInfo && netInfo.local_ip) {
+          hostAddress = `${netInfo.local_ip}:${netInfo.port || window.location.port || 8000}`;
+        }
+      } catch {
+        // fallback to current host
+      }
+    }
+
     container.innerHTML = '';
     links.forEach(l => {
       const card = document.createElement('div');
@@ -3075,7 +3089,7 @@ async function loadActiveShareLinks() {
       card.style.flexDirection = 'column';
       card.style.gap = '0.4rem';
 
-      const shareUrl = `${window.location.protocol}//${window.location.host}/?share=${l.share_id}`;
+      const shareUrl = `${window.location.protocol}//${hostAddress}/?share=${l.share_id}`;
       const confPercent = Math.round((l.min_confidence || 0) * 100);
 
       card.innerHTML = `
@@ -3119,7 +3133,12 @@ async function loadActiveShareLinks() {
     container.querySelectorAll('.btn-revoke-link').forEach(btn => {
       btn.addEventListener('click', async () => {
         const id = btn.getAttribute('data-id');
-        if (confirm('Are you sure you want to revoke this share link? Guests using it will lose access.')) {
+        const ok = await showCustomConfirm(
+          'Revoke Share Link',
+          'Are you sure you want to revoke this share link? Guests using it will lose access.',
+          true
+        );
+        if (ok) {
           await apiFetch(`/api/share/revoke/${id}`, { method: 'DELETE' });
           toast('Share link revoked!', 'success');
           loadActiveShareLinks();
@@ -3303,16 +3322,27 @@ function startLiveSyncPolling() {
     try {
       const data = await apiFetch(`/api/sessions/${state.sessionId}/messages`);
       if (data && Array.isArray(data.messages)) {
-        if (data.messages.length > lastSyncMessageCount) {
+        if (data.messages.length < lastSyncMessageCount) {
+          // Host cleared or deleted messages — re-render cleanly
+          if (chatMessages) chatMessages.innerHTML = '';
+          data.messages.forEach(m => {
+            appendMessage(m.role, m.content, !!m.blocked, false, m.citations || [], m.latency_sec || 0);
+          });
+          lastSyncMessageCount = data.messages.length;
+        } else if (data.messages.length > lastSyncMessageCount) {
           const newMessages = data.messages.slice(lastSyncMessageCount);
           newMessages.forEach(m => {
-            appendMessage(m.role, m.content);
+            appendMessage(m.role, m.content, !!m.blocked, false, m.citations || [], m.latency_sec || 0);
           });
           lastSyncMessageCount = data.messages.length;
         }
       }
-    } catch {
-      // Quietly ignore background sync hiccups
+    } catch (err) {
+      if (err && /revoked|expired/i.test(err.message || '')) {
+        clearInterval(liveSyncInterval);
+        liveSyncInterval = null;
+        toast('This share link has been revoked by the host.', 'warn', 6000);
+      }
     }
   }, 3500);
 }
