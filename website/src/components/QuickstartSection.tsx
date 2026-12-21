@@ -37,7 +37,7 @@ export const QuickstartSection: React.FC = () => {
   return (
     <section
       id="quickstart"
-      className="relative overflow-hidden border-t border-white/[0.08] bg-[#060709] py-24 sm:py-32"
+      className="relative overflow-hidden border-t border-white/[0.08] bg-[#060709] py-16 sm:py-20"
     >
       <div
         aria-hidden="true"
@@ -50,7 +50,7 @@ export const QuickstartSection: React.FC = () => {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.25 }}
           transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-          className="mb-16 flex flex-col items-start justify-between gap-6 border-b border-white/[0.08] pb-12 sm:flex-row sm:items-center"
+          className="mb-12 flex flex-col items-start justify-between gap-6 border-b border-white/[0.08] pb-10 sm:flex-row sm:items-center"
         >
           <div>
             <div className="font-mono text-xs font-semibold uppercase tracking-wider text-[#00b91e]">

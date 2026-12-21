@@ -50,7 +50,7 @@ export const ProductStorySection: React.FC = () => {
   return (
     <section
       id="story"
-      className="relative overflow-hidden border-t border-white/[0.08] bg-[#060709] pt-20 sm:pt-28"
+      className="relative overflow-hidden border-t border-white/[0.08] bg-[#060709] pt-16 sm:pt-20"
     >
       <div aria-hidden="true" className="bg-arch-grid pointer-events-none absolute inset-0 opacity-50 [mask-image:radial-gradient(ellipse_75%_65%_at_50%_0%,#000_25%,transparent_100%)]" />
 
@@ -60,7 +60,7 @@ export const ProductStorySection: React.FC = () => {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.3 }}
         transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-        className="relative z-10 mx-auto mb-14 max-w-6xl px-6 sm:px-10"
+        className="relative z-10 mx-auto mb-10 max-w-6xl px-6 sm:px-10"
       >
         <div className="mb-2.5 font-mono text-xs font-semibold uppercase tracking-wider text-[#00b91e]">
           How It Works

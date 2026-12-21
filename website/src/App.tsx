@@ -6,9 +6,11 @@ import { ProductShowcase } from './components/ProductShowcase';
 import { ProductStorySection } from './components/ProductStorySection';
 import { ApplicationsSection } from './components/ApplicationsSection';
 import { ComparisonMatrix } from './components/ComparisonMatrix';
+import { ScreenshotPreviewSection } from './components/ScreenshotPreviewSection';
 import { QuickstartSection } from './components/QuickstartSection';
 import { DocsPage, DOC_SECTIONS } from './components/DocsPage';
 import { Footer } from './components/Footer';
+import { SectionDivider } from './components/SectionDivider';
 
 function parseDocsHash(): { isDocs: boolean; sectionId: string } {
   const hash = window.location.hash;
@@ -56,10 +58,17 @@ export const App: React.FC = () => {
         ) : (
           <main>
             <HeroSection onOpenDocs={() => openDocs()} />
+            <SectionDivider variant="ribbon" />
             <ProductShowcase />
+            <SectionDivider variant="beam" />
             <ProductStorySection />
+            <SectionDivider variant="zigzag" />
             <ApplicationsSection />
+            <SectionDivider variant="ticks" />
             <ComparisonMatrix />
+            <SectionDivider variant="beam" />
+            <ScreenshotPreviewSection />
+            <SectionDivider variant="zigzag" />
             <QuickstartSection />
           </main>
         )}

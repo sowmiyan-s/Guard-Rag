@@ -17,7 +17,7 @@ export const Footer: React.FC<{
       {/* Brand CTA Banner + Typographic Greenish GuardRAG Wordmark */}
       <div
         ref={bannerRef}
-        className="relative overflow-hidden bg-[#060709] pt-24 text-white sm:pt-32"
+        className="relative overflow-hidden bg-[#060709] pt-18 text-white sm:pt-24"
       >
         {/* Subtle emerald ambient spotlight */}
         <div

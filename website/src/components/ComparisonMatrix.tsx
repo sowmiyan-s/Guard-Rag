@@ -59,7 +59,7 @@ export const ComparisonMatrix: React.FC = () => {
   return (
     <section
       id="comparison"
-      className="relative overflow-hidden border-t border-white/[0.08] bg-[#060709] pt-24 sm:pt-32"
+      className="relative overflow-hidden border-t border-white/[0.08] bg-[#060709] pt-16 sm:pt-20"
     >
       <div
         aria-hidden="true"
@@ -72,7 +72,7 @@ export const ComparisonMatrix: React.FC = () => {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.25 }}
         transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-        className="relative z-10 mx-auto mb-14 max-w-6xl px-6 sm:px-10"
+        className="relative z-10 mx-auto mb-10 max-w-6xl px-6 sm:px-10"
       >
         <div className="mb-3 font-mono text-xs font-semibold uppercase tracking-wider text-[#00b91e]">
           Private Alternative to Cloud AI

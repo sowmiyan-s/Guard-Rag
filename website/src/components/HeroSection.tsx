@@ -15,7 +15,7 @@ export const HeroSection: React.FC<{ onOpenDocs?: () => void }> = ({ onOpenDocs 
   };
 
   return (
-    <section className="relative overflow-hidden pt-32 sm:pt-40">
+    <section className="relative overflow-hidden pb-14 pt-32 sm:pb-18 sm:pt-36">
       <BeamsBackground className="absolute inset-0 z-0" />
 
       <div className="relative z-10 mx-auto w-full max-w-6xl px-6 sm:px-10">
@@ -112,47 +112,6 @@ export const HeroSection: React.FC<{ onOpenDocs?: () => void }> = ({ onOpenDocs 
               </button>
             </div>
           </motion.div>
-        </div>
-      </div>
-
-      {/* Section Breaker + Edge-to-Edge Architectural Key Value Strip */}
-      <div className="relative z-10 mt-20 w-full border-y border-white/[0.08] bg-[#060709]/95 backdrop-blur-xl">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#00b91e]/40 to-transparent"
-        />
-        <div className="grid w-full grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-white/[0.08]">
-          <div className="flex flex-col items-center text-center sm:items-start sm:text-left px-8 py-10 sm:px-12 lg:px-14">
-            <div className="text-3xl font-bold tracking-tight text-white sm:text-4xl whitespace-nowrap">0 Bytes</div>
-            <div className="mt-2 text-base font-semibold text-emerald-400">Never Uploaded</div>
-            <p className="mt-1.5 text-sm leading-relaxed text-zinc-400">
-              Files stay strictly on your local drive.
-            </p>
-          </div>
-
-          <div className="flex flex-col items-center text-center sm:items-start sm:text-left px-8 py-10 sm:px-12 lg:px-14">
-            <div className="text-3xl font-bold tracking-tight text-white sm:text-4xl whitespace-nowrap">100% Local</div>
-            <div className="mt-2 text-base font-semibold text-emerald-400">Fast Execution</div>
-            <p className="mt-1.5 text-sm leading-relaxed text-zinc-400">
-              Runs on free local Ollama models.
-            </p>
-          </div>
-
-          <div className="flex flex-col items-center text-center sm:items-start sm:text-left px-8 py-10 sm:px-12 lg:px-14">
-            <div className="text-3xl font-bold tracking-tight text-white sm:text-4xl whitespace-nowrap">Universal</div>
-            <div className="mt-2 text-base font-semibold text-emerald-400">9 Formats</div>
-            <p className="mt-1.5 text-sm leading-relaxed text-zinc-400">
-              PDFs, Excel, Word, slides, and whole folders.
-            </p>
-          </div>
-
-          <div className="flex flex-col items-center text-center sm:items-start sm:text-left px-8 py-10 sm:px-12 lg:px-14">
-            <div className="text-3xl font-bold tracking-tight text-white sm:text-4xl whitespace-nowrap">Free</div>
-            <div className="mt-2 text-base font-semibold text-emerald-400">Open Source MIT</div>
-            <p className="mt-1.5 text-sm leading-relaxed text-zinc-400">
-              Self-hosted with zero accounts or fees.
-            </p>
-          </div>
         </div>
       </div>
     </section>
