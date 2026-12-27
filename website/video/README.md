@@ -162,7 +162,7 @@ video/
 ## 7. Run & Render Commands
 
 ```powershell
-cd "d:\PROJECTS\GUARD RAG\video"
+cd "d:\PROJECTS\GUARD RAG\website\video"
 npm install
 npm run studio
 ```

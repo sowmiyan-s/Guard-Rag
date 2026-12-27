@@ -81,3 +81,5 @@ website/.vite/
 website/*.local
 video/node_modules/
 video/out/
+website/video/node_modules/
+website/video/out/
