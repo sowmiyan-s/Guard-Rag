@@ -12,10 +12,10 @@
 
 [![PyPI version](https://img.shields.io/pypi/v/guard-rag?color=00b91e&label=PyPI)](https://pypi.org/project/guard-rag/)
 [![Python](https://img.shields.io/badge/Python-3.9%2B-00b91e)](https://www.python.org/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-00b91e)](./LICENSE)
+[![License: MITNC-1.1](https://img.shields.io/badge/License-MITNC--1.1-00b91e)](./LICENSE)
 [![Tests](https://img.shields.io/badge/Tests-84%20Passing-00b91e)](./tests)
 
-[Quickstart](#quickstart) · [Features](#features) · [CLI](#cli-usage) · [Privacy Tiers](#privacy-tiers) · [Python SDK](#python-sdk) · [Install Guide](./docs/INSTALL.md)
+[Overview](#overview) · [Screenshots](#screenshots) · [Quickstart](#quickstart) · [CLI](#cli-usage) · [Privacy Tiers](#privacy-tiers) · [Python SDK](#python-sdk) · [License](#license)
 
 </div>
 
@@ -23,16 +23,60 @@
 
 ## Overview
 
-GuardRAG is an open-source document assistant that runs entirely on your own computer. Drop in PDFs, spreadsheets, slides, or codebases and ask questions in plain English—with zero cloud uploads, built-in privacy redaction, and source page citations.
+GuardRAG is a self-hosted document assistant that runs entirely on your own computer. Drop in PDFs, spreadsheets, slides, or codebases and ask questions in plain English—with zero cloud uploads, built-in privacy redaction, and source page citations.
 
-## Features
+### Key Capabilities
 
-- **100% Offline:** Parsing, indexing, search, and AI replies run locally using [Ollama](https://ollama.ai). Nothing is sent to external APIs.
-- **Privacy & Redaction:** Four protection levels automatically mask API keys, passwords, emails, phone numbers, credit cards, and personal names before the model sees them.
-- **Grounded Answers:** Every reply includes clickable page citations from your files and blocks off-topic questions.
-- **Multi-Format Support:** Works with `PDF`, `DOCX`, `DOC`, `XLSX`, `XLS`, `PPTX`, `HTML`, `TXT`, `MD`, `CSV`, `JSON`, `LOG`, and `PY` files or whole folders.
-- **Local Network Sharing:** Share a session link over your office Wi-Fi with read-only or interactive chat access while keeping uploads and host settings locked.
-- **Offline Voice Summary:** Listen to spoken summaries directly in your browser using built-in speech synthesis.
+- **100% Offline:** File parsing, local indexing, search, and AI responses run on your machine using [Ollama](https://ollama.ai). No data leaves your device.
+- **4-Tier Privacy & Redaction:** Automatically masks API keys, passwords, emails, phone numbers, credit cards, and personal names before text reaches the model.
+- **Grounded Answers with Citations:** Every reply links directly to the matching source pages and blocks off-topic questions unrelated to your files.
+- **9+ Supported Formats:** Works with `PDF`, `DOCX`, `DOC`, `XLSX`, `XLS`, `PPTX`, `HTML`, `HTM`, `TXT`, `MD`, `CSV`, `JSON`, `LOG`, and `PY` files or whole folders.
+- **Office Wi-Fi Sharing:** Share a session link across your local network with read-only or interactive chat access while keeping uploads and host controls locked.
+- **Offline Voice Summary:** Listen to spoken document summaries directly in your browser using built-in speech synthesis.
+
+---
+
+## Screenshots
+
+### 1. Document Workspace & Local Indexing
+Drop files or browse from disk, choose a protection level, and index everything locally in seconds.
+
+![GuardRAG Document Workspace](./assets/screenshots/dashboard-workspace.png)
+
+### 2. Grounded Chat & Source Citations
+Stream answers grounded strictly in your uploaded documents, inspect exact page citations, or play an offline audio summary.
+
+![GuardRAG Chat and Citations](./assets/screenshots/dashboard-chat.png)
+
+### 3. Security & Privacy Controls
+Switch between four protection levels (`Public`, `Internal`, `Confidential`, `Restricted`) or define custom redaction rules per session.
+
+![GuardRAG Security and Privacy Controls](./assets/screenshots/dashboard-security.png)
+
+### 4. Local Network Sharing & Access Control
+Generate a local Wi-Fi link for teammates with per-link permissions (`Interactive` or `Read-Only`, history visibility, and locked privacy policy).
+
+![GuardRAG LAN Sharing Modal](./assets/screenshots/dashboard-share.png)
+
+---
+
+## How It Works
+
+```text
+Your Files (PDF, XLSX, PPTX, DOCX, HTML, TXT, Code)
+   │
+   ▼
+1. Local Extraction & Injection Check   ──► Strips hidden prompt-injection patterns
+   │
+   ▼
+2. Privacy & PII Redaction              ──► Replaces keys, cards, emails, and names locally
+   │
+   ▼
+3. Hybrid Search (FAISS + BM25)         ──► Combines meaning + exact keyword matching
+   │
+   ▼
+4. Local Ollama Model + Citations       ──► Streams grounded answers with page sources
+```
 
 ---
 
@@ -62,7 +106,7 @@ Your browser opens automatically at `http://localhost:8000`.
 
 ### Air-Gapped Setup (Optional)
 
-On a fresh machine, the default embedding engine (`FastEmbed`) downloads `BAAI/bge-small-en-v1.5` once on first run. To stay completely offline from day one, pre-pull both models while online:
+On a fresh machine with an empty cache, the default embedding engine (`FastEmbed`) downloads `BAAI/bge-small-en-v1.5` once on first run. To stay completely offline from day one, pre-pull both models while online:
 
 ```bash
 ollama pull gemma3:1b
@@ -74,7 +118,7 @@ export GUARDRAG_EMBEDDING_PROVIDER=ollama
 
 ## CLI Usage
 
-Use GuardRAG directly from the terminal without opening the browser:
+Use GuardRAG directly from the terminal without opening a browser:
 
 ```bash
 # Launch the web interface
@@ -83,26 +127,38 @@ guard-rag
 # Ask questions about a single file
 guard-rag --pdf contract.pdf
 
-# Index an entire folder
+# Index an entire folder recursively
 guard-rag --pdf ./documents/
 
 # Choose a specific Ollama model and privacy level
 guard-rag --pdf report.pdf --model llama3.2 --sensitivity Confidential
 ```
 
-See [docs/INSTALL.md](./docs/INSTALL.md) for all CLI flags.
+### Common CLI Flags
+
+| Flag | Default | Description |
+| :--- | :--- | :--- |
+| `--pdf PATH` | *(none)* | File or directory path to index. Launches the web UI if omitted. |
+| `--model NAME` | `gemma3:1b` | Local Ollama model name (e.g., `qwen2.5:3b`, `llama3.2`, `mistral`). |
+| `--sensitivity LEVEL` | `Internal` | Privacy level: `Public`, `Internal`, `Confidential`, or `Restricted`. |
+| `--ollama-host URL` | `http://localhost:11434` | Ollama server endpoint URL. |
+| `--chunk-size INT` | `1000` | Text chunk size for indexing. |
+| `--chunk-overlap INT` | `200` | Character overlap between adjacent chunks. |
+| `--no-guardrails` | `False` | Disable input/output guardrail filtering. |
+
+See [docs/INSTALL.md](./docs/INSTALL.md) for the full installation and CLI guide.
 
 ---
 
 ## Privacy Tiers
 
-Choose the level of protection per document or shared session:
+Choose the right protection level per document or shared link:
 
 | Tier | What It Protects |
 | :--- | :--- |
 | **Public** | Blocks prompt injection and jailbreak attempts. |
 | **Internal** *(Default)* | Blocks API keys, passwords, tokens, and database URLs. |
-| **Confidential** | Masks personal names, emails, phone numbers, SSNs, and payment cards. |
+| **Confidential** | Masks personal names, emails, phone numbers, SSNs, and Luhn-validated payment cards. |
 | **Restricted** | Maximum lockdown for medical, legal, and financial records. |
 
 ---
@@ -153,6 +209,32 @@ print(result["answer"])
 
 ---
 
+## Docker
+
+```bash
+docker compose up --build
+```
+
+See [docs/DEPLOYMENT.md](./docs/DEPLOYMENT.md) for container and reverse-proxy configuration.
+
+---
+
+## Project Structure
+
+```text
+├── guardrag/
+│   ├── api/            # FastAPI server, SQLite persistence, and web UI
+│   ├── cli/            # Terminal launcher and interactive CLI
+│   ├── rag/            # Document loaders, BM25 + FAISS hybrid retrieval
+│   └── utils/          # Ollama management, PII redaction, and safety rules
+├── tests/              # Automated unit and API tests (84 tests)
+├── docs/               # Installation, architecture, FAQ, and API guides
+├── assets/             # Logos, wordmarks, and UI screenshots
+└── website/            # Project landing page and Remotion promo video
+```
+
+---
+
 ## Development
 
 ```bash
@@ -166,4 +248,6 @@ pytest tests -q
 
 ## License
 
-MIT License — see [LICENSE](./LICENSE). Built by [Sowmiyan S](https://sowmiyan.me).
+GuardRAG is licensed under the **MIT + No Capture License (`MITNC-1.1`)** (`LicenseRef-MITNC-1.1`, Source-Available License) from [the-shop/mitnc](https://github.com/the-shop/mitnc). See [LICENSE](./LICENSE) for the full terms.
+
+Built by [Sowmiyan S](https://sowmiyan.me).

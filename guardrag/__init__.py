@@ -5,7 +5,7 @@ powered by Guardrails, LangChain, Ollama, and HuggingFace embeddings.
 
 __version__ = "1.3.4"
 __author__ = "Sowmiyan S"
-__license__ = "MIT"
+__license__ = "MITNC-1.1"
 
 
 def __getattr__(name):
